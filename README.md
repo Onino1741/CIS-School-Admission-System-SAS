@@ -21,13 +21,13 @@ Required functions:
 4. Online Enquiry for Admission Result
 5. Admission Email Acknowledgement
 
-Stack (lock this before coding):
+Stack. Both programmers install these versions and write code against them:
 
-- Java 17
+- Java 21
 - Spring Boot
 - Spring Security
 - Thymeleaf + Bootstrap
-- MySQL 8
+- MySQL 8.4
 - Spring Mail
 
 ---
@@ -55,15 +55,16 @@ The marked specification is a PDF of at most 30 pages. Keep drafts in `docs/`. T
 
 ## 3. Roles
 
-| Person | Owns | Does not need to code features |
+| Person | Work | Owns |
 | --- | --- | --- |
-| Leader | Auth, OTP, email, application status, seat limit | — |
-| Pages | Member pages, admin pages, 5 school pages | — |
-| Rules & data | Business rules, ERD, `schema.sql`, `seed.sql` | SQL only |
-| UI & flow | Screen IDs, wireframes, workflow diagrams, page copy | — |
-| Test & English | UAT cases, English edit, requirement traceability | — |
+| Leader | Code | Login, email OTP, acknowledgement emails, application status, seat limit |
+| Pages | Code | Member pages, admin pages, 5 school pages |
+| Background and rules | Specification | Client background, assumptions, business rules |
+| Interface | Specification | Screen IDs, wireframes, English copy for the 5 school pages |
+| Database and workflow | Specification | ERD, data dictionary, `schema.sql`, `seed.sql`, workflow diagrams |
+| Test and edit | Specification | UAT cases, traceability table, English edit, 30-page limit |
 
-Two people write application features (Leader and Pages). Rules & data writes SQL and checks that the code follows each rule.
+Two people write the application: Leader and Pages. The other four write the functional specification. The programmers implement the files in `docs/` and `db/`.
 
 ---
 
@@ -175,13 +176,13 @@ git push
 4. 入學結果網上查詢
 5. 入學電郵確認
 
-技術先鎖定，再開始寫功能：
+技術版本已定。兩位寫程式的人安裝同一版本，並用這一版寫程式：
 
-- Java 17
+- Java 21
 - Spring Boot
 - Spring Security
 - Thymeleaf + Bootstrap
-- MySQL 8
+- MySQL 8.4
 - Spring Mail
 
 ## 2. 資料夾
@@ -205,15 +206,16 @@ sas/
 
 ## 3. 角色
 
-| 人 | 負責 | 要不要寫功能程式 |
+| 人 | 工作 | 負責 |
 | --- | --- | --- |
-| 組長 | 登入、驗證碼、電郵、申請狀態、學位上限 | 要 |
-| 頁面 | 會員頁、管理員頁、5 頁學校介紹 | 要 |
-| 規則與資料 | Business Rules、ERD、`schema.sql`、`seed.sql` | 只寫 SQL |
-| 介面與流程 | 畫面編號、wireframe、流程圖、頁面文案 | 不要 |
-| 測試與英文 | UAT、英文校對、需求對照表 | 不要 |
+| 組長 | 程式 | 登入、電郵驗證碼、確認與結果電郵、申請狀態、學位上限 |
+| 頁面 | 程式 | 會員頁、管理員頁、5 頁學校介紹 |
+| 背景與規則 | 規格 | 客戶背景、假設、Business Rules |
+| 介面 | 規格 | 畫面編號、wireframe、五頁學校介紹的英文文案 |
+| 資料庫與流程 | 規格 | ERD、資料字典、`schema.sql`、`seed.sql`、流程圖 |
+| 測試與統稿 | 規格 | UAT、需求對照表、英文校對、控制在 30 頁以內 |
 
-功能程式由兩人寫（組長、頁面）。規則與資料負責 SQL，並核對程式有沒有做到每一條規則。
+程式由兩人寫：組長和頁面。其餘四人寫 functional specification。兩位寫程式的人照 `docs/` 和 `db/` 裡的規格實作。
 
 ## 4. 分支規則
 
