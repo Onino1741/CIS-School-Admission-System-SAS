@@ -1,0 +1,14 @@
+.idea/
+*.iml
+.vscode/
+target/
+.env
+application-local.yml
+*.log
+.DS_Store
+Thumbs.db
+
+# Local reference only. Do not upload the brief, samples, or marking files.
+SEHS4701 Group Project 2627S1.pdf
+sample of specifications/
+marking/
