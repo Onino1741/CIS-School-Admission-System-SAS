@@ -107,32 +107,7 @@ test: add UAT for offer reject
 
 ---
 
-## 5. Leader: create the GitHub repo (Windows)
-
-Install Git from https://git-scm.com/download/win and sign in at https://github.com.
-
-Create a **Private** repository named `sehs4701-sas`. Do not add a README on GitHub if this file is already on your computer. Private keeps the coursework off the public internet.
-
-In PowerShell, from the folder that contains this README:
-
-```powershell
-git init
-git add README.md
-git commit -m "docs: add team workflow"
-git branch -M main
-git remote add origin https://github.com/Onino1741/sehs4701-sas.git
-git push -u origin main
-```
-
-Then on GitHub: **Settings → Collaborators → Add people**. Invite all five teammates. Ask them to accept the email invite before they clone.
-
-Suggested protection: **Settings → Branches → Add branch ruleset** for `main`, require a pull request before merging.
-
-Add a `.gitignore` before the first Java commit. It should ignore `.idea/`, `*.iml`, `target/`, `.env`, and `application-local.yml`.
-
----
-
-## 6. Teammates: first time setup
+## 5. Teammates: first time setup
 
 Install Git and JDK 17. Install MySQL 8 locally, or use the database the leader provides. Accept the GitHub invite, then:
 
@@ -184,40 +159,6 @@ git add .
 git commit -m "fix: merge main into your-branch"
 git push
 ```
-
----
-
-## 7. What stays out of Git
-
-- Database passwords, Gmail app passwords, and `.env`
-- `application-local.yml` with real SMTP secrets
-- ZIP files of the whole project
-- The final submission PDF if it is only a Blackboard upload (drafts in `docs/` are fine)
-- Real HKID numbers. Use fake sample data such as `A123456(3)` only in seed data if the format is required, and say in the spec that values are fictitious
-
-Share secrets in the group chat, not in a commit.
-
----
-
-## 8. Issues
-
-Use GitHub Issues as the task list. One issue per deliverable. Title format: `[role] short task`.
-
-Labels: `rules`, `ui`, `db`, `backend`, `pages`, `test`, `docs`.
-
-Each issue states: owner, due date, and the file that will be added. Close the issue in the pull request (`Fixes #12`).
-
----
-
-## 9. Definition of done for a feature
-
-A feature is done when all of these exist:
-
-- The screen ID in `docs/ui` matches the page
-- The business rule is implemented, including the failure case
-- Email or status change is recorded
-- A UAT case in `docs/uat` can be executed
-- The pull request is merged to `main`
 
 ---
 
@@ -313,30 +254,7 @@ db: add application status table
 test: add UAT for offer reject
 ```
 
-## 5. 組長：在 Windows 建立 GitHub repo
-
-到 https://git-scm.com/download/win 安裝 Git，並登入 https://github.com。
-
-建立一個 **Private**（私人）倉庫，名稱 `sehs4701-sas`。如果這份 README 已經在你電腦上，建立倉庫時不要勾選 GitHub 自動產生 README。私人倉庫可以避免功課被公開複製。
-
-在放有這份 README 的資料夾開啟 PowerShell：
-
-```powershell
-git init
-git add README.md
-git commit -m "docs: add team workflow"
-git branch -M main
-git remote add origin https://github.com/Onino1741/sehs4701-sas.git
-git push -u origin main
-```
-
-然後在 GitHub：**Settings → Collaborators → Add people**，邀請其餘五位組員。請他們先接受電郵邀請，再 clone。
-
-建議再加上保護：**Settings → Branches → Add branch ruleset**，目標分支 `main`，要求先開 Pull Request 才能合併。
-
-第一個 Java commit 之前加上 `.gitignore`，忽略 `.idea/`、`*.iml`、`target/`、`.env`、`application-local.yml`。
-
-## 6. 組員：第一次使用
+## 5. 組員：第一次使用
 
 安裝 Git 和 JDK 17。本機安裝 MySQL 8，或使用組長提供的資料庫。先接受 GitHub 邀請，然後：
 
@@ -388,31 +306,3 @@ git add .
 git commit -m "fix: merge main into your-branch"
 git push
 ```
-
-## 7. 不要放上 Git 的東西
-
-- 資料庫密碼、Gmail 應用程式密碼、`.env`
-- 含真實 SMTP 密碼的 `application-local.yml`
-- 整個專案的 zip
-- 只供 Blackboard 上傳的最終 PDF（`docs/` 裡的草稿可以放）
-- 真實身份證號碼。規格若要示範格式，seed 資料用虛構號碼，並註明是虛構
-
-密碼放在群組對話，不要放進 commit。
-
-## 8. Issues（任務欄）
-
-用 GitHub Issues 當任務清單。一件交付開一張 issue。標題格式：`[角色] 短任務`。
-
-標籤：`rules`、`ui`、`db`、`backend`、`pages`、`test`、`docs`。
-
-每張 issue 寫：負責人、完成日期、會新增哪個檔案。Pull Request 說明寫 `Fixes #12`，合併後 issue 會自動關閉。
-
-## 9. 一個功能怎樣才算完成
-
-以下全部都有，才算完成：
-
-- `docs/ui` 的畫面編號和真正頁面一致
-- 業務規則已做進系統，包括失敗情況
-- 電郵或狀態改變有記錄
-- `docs/uat` 有一條可以照著執行的測試
-- Pull Request 已合併到 `main`
