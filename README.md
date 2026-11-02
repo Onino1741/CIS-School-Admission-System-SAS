@@ -115,7 +115,7 @@ test: add UAT for offer reject
 
 ## 5. Teammates: first time setup
 
-Install Git and JDK 17. Install MySQL 8 locally, or use the database the leader provides. Accept the GitHub invite, then:
+Install Git. People who write code also install JDK 21 and MySQL 8, or use the database the leader provides. Accept the GitHub invite, then:
 
 ```powershell
 git clone https://github.com/Onino1741/sehs4701-sas.git
@@ -149,20 +149,17 @@ git push -u origin your-branch
 
 Then open GitHub → **Pull requests → New pull request**. Choose your branch into `main`. Write what you finished and which screens or rules it covers. Request the leader as reviewer.
 
-If `git push` is rejected, someone else changed `main`. Run:
+If `git push` is rejected, that same branch on GitHub already has commits that are not on your computer. Stay on your branch and run:
 
 ```powershell
-git checkout main
 git pull
-git checkout your-branch
-git merge main
 ```
 
 Fix the conflicted files, then:
 
 ```powershell
 git add .
-git commit -m "fix: merge main into your-branch"
+git commit -m "fix: merge the remote branch"
 git push
 ```
 
@@ -322,7 +319,7 @@ test: add UAT for offer reject
 
 ## 5. 組員：第一次使用
 
-安裝 Git 和 JDK 17。本機安裝 MySQL 8，或使用組長提供的資料庫。先接受 GitHub 邀請，然後：
+先安裝 Git。寫程式的人再安裝 JDK 21 和 MySQL 8，或使用組長提供的資料庫。接受 GitHub 邀請後：
 
 ```powershell
 git clone https://github.com/Onino1741/sehs4701-sas.git
@@ -356,20 +353,17 @@ git push -u origin your-branch
 
 之後到 GitHub → **Pull requests → New pull request**。Base 選 `main`，compare 選你的分支。寫明完成了什麼、對應哪個畫面或哪條規則，並請組長 review。
 
-如果 `git push` 被拒絕，代表 `main` 已有新內容。執行：
+如果 `git push` 被拒絕，代表 GitHub 上你的這條分支已經有你電腦沒有的 commit。留在自己的分支，執行：
 
 ```powershell
-git checkout main
 git pull
-git checkout your-branch
-git merge main
 ```
 
 打開有衝突的檔案，改完後：
 
 ```powershell
 git add .
-git commit -m "fix: merge main into your-branch"
+git commit -m "fix: merge the remote branch"
 git push
 ```
 
