@@ -57,14 +57,13 @@ The marked specification is a PDF of at most 30 pages. Keep drafts in `docs/`. T
 
 | Person | Owns | Does not need to code features |
 | --- | --- | --- |
-| Leader | Scope, GitHub, final PDF, zip, Blackboard | Review only |
-| Backend | Auth, OTP, email, application status, seat limit | — |
+| Leader | Auth, OTP, email, application status, seat limit | — |
 | Pages | Member pages, admin pages, 5 school pages | — |
 | Rules & data | Business rules, ERD, `schema.sql`, `seed.sql` | SQL only |
 | UI & flow | Screen IDs, wireframes, workflow diagrams, page copy | — |
 | Test & English | UAT cases, English edit, requirement traceability | — |
 
-Two people write application features (Backend and Pages). Rules & data writes SQL and checks that the code follows each rule.
+Two people write application features (Leader and Pages). Rules & data writes SQL and checks that the code follows each rule.
 
 ---
 
@@ -208,14 +207,13 @@ sas/
 
 | 人 | 負責 | 要不要寫功能程式 |
 | --- | --- | --- |
-| 組長 | 範圍、GitHub、最終 PDF、zip、Blackboard 交卷 | 只負責審核 |
-| 後端 | 登入、驗證碼、電郵、申請狀態、學位上限 | 要 |
+| 組長 | 登入、驗證碼、電郵、申請狀態、學位上限 | 要 |
 | 頁面 | 會員頁、管理員頁、5 頁學校介紹 | 要 |
 | 規則與資料 | Business Rules、ERD、`schema.sql`、`seed.sql` | 只寫 SQL |
 | 介面與流程 | 畫面編號、wireframe、流程圖、頁面文案 | 不要 |
 | 測試與英文 | UAT、英文校對、需求對照表 | 不要 |
 
-功能程式由兩人寫（後端、頁面）。規則與資料負責 SQL，並核對程式有沒有做到每一條規則。
+功能程式由兩人寫（組長、頁面）。規則與資料負責 SQL，並核對程式有沒有做到每一條規則。
 
 ## 4. 分支規則
 
