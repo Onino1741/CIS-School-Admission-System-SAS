@@ -21,7 +21,7 @@ Required functions:
 4. Online Enquiry for Admission Result
 5. Admission Email Acknowledgement
 
-Stack. Both programmers install these versions and write code against them:
+Stack. The project targets these versions. A newer JDK or MySQL already on a computer can stay. Set the Java release to 21, and write SQL that MySQL 8.4 accepts.
 
 - Java 21
 - Spring Boot
@@ -176,7 +176,7 @@ git push
 4. 入學結果網上查詢
 5. 入學電郵確認
 
-技術版本已定。兩位寫程式的人安裝同一版本，並用這一版寫程式：
+技術版本已定。專案以這兩版為準。電腦裡已有較新版本的人不用重裝：Java 釋放版本設成 21，SQL 只寫 MySQL 8.4 看得懂的語法。
 
 - Java 21
 - Spring Boot
