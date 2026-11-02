@@ -63,14 +63,15 @@ The marked specification is a PDF of at most 30 pages. Keep drafts in `docs/`. T
 
 | Person | Work | Owns |
 | --- | --- | --- |
-| Leader | Code | Login, email OTP, acknowledgement emails, application status, seat limit |
-| Pages | Code | Member pages, admin pages, 5 school pages |
-| Background and rules | Specification | Client background, assumptions, business rules |
-| Interface | Specification | Screen IDs, wireframes, English copy for the 5 school pages |
-| Database and workflow | Specification | ERD, data dictionary, `schema.sql`, `seed.sql`, workflow diagrams |
-| Test and edit | Specification | UAT cases, traceability table, English edit, 30-page limit |
+| Backend (1–2, leader is one) | Code | Login, email OTP, acknowledgement emails, application status, seat limit |
+| Frontend (2) | Code | Member pages, admin pages, 5 school pages |
+| Background and rules (2) | Specification | Client background, assumptions, business rules |
+| Interface (2) | Specification | Screen IDs, wireframes, English copy for the 5 school pages |
+| Database and workflow (2) | Specification | ERD, data dictionary, `schema.sql`, `seed.sql`, workflow diagrams |
+| Test and edit (2) | Specification | UAT cases, traceability table, English edit, 30-page limit |
+| Whole group (6) | Specification | Read the full functional specification again before it is submitted |
 
-Two people write the application: Leader and Pages. The other four write the functional specification. The programmers implement the files in `docs/` and `db/`.
+One person may take more than one row. The programmers implement the files in `docs/` and `db/`.
 
 ---
 
@@ -271,14 +272,15 @@ sas/
 
 | 人 | 工作 | 負責 |
 | --- | --- | --- |
-| 組長 | 程式 | 登入、電郵驗證碼、確認與結果電郵、申請狀態、學位上限 |
-| 頁面 | 程式 | 會員頁、管理員頁、5 頁學校介紹 |
-| 背景與規則 | 規格 | 客戶背景、假設、Business Rules |
-| 介面 | 規格 | 畫面編號、wireframe、五頁學校介紹的英文文案 |
-| 資料庫與流程 | 規格 | ERD、資料字典、`schema.sql`、`seed.sql`、流程圖 |
-| 測試與統稿 | 規格 | UAT、需求對照表、英文校對、控制在 30 頁以內 |
+| Backend（1–2 人，組長是其中一人） | 程式 | 登入、電郵驗證碼、確認與結果電郵、申請狀態、學位上限 |
+| Frontend（2 人） | 程式 | 會員頁、管理員頁、5 頁學校介紹 |
+| 背景與規則（2 人） | 規格 | 客戶背景、假設、Business Rules |
+| 介面（2 人） | 規格 | 畫面編號、wireframe、五頁學校介紹的英文文案 |
+| 資料庫與流程（2 人） | 規格 | ERD、資料字典、`schema.sql`、`seed.sql`、流程圖 |
+| 測試與統稿（2 人） | 規格 | UAT、需求對照表、英文校對、控制在 30 頁以內 |
+| 全組（6 人） | 規格 | 交卷前再檢視整份 functional specification |
 
-程式由兩人寫：組長和頁面。其餘四人寫 functional specification。兩位寫程式的人照 `docs/` 和 `db/` 裡的規格實作。
+一個人可以負責多於一個分類。寫程式的人照 `docs/` 和 `db/` 裡的規格實作。
 
 ## 4. 分支規則
 
@@ -418,3 +420,206 @@ git push
 | 4 | Success 人數不可以超過該課程級別的學位。學位已滿時，系統拒絕再填 Success。 | 題目 |
 | 5 | 會員拒絕取錄後，該學位空出。管理員可以把一份 Wait 改成 Success，系統寄信給該會員。 | 題目 |
 | 6 | 管理員帳號寫在 `seed.sql`。不可以用公開註冊頁自己註冊。 | 組內假設 |
+
+---
+
+# 简体中文
+
+## 1. 我们在做什么
+
+用 Spring Boot 做一个网页系统，数据放在 MySQL。会员注册后以 6 位验证码确认电邮，然后查看学校资料、递交入学申请、查询结果。管理员在截止日期后决定每份申请。系统要寄出确认信和结果信。
+
+五个必备功能：
+
+1. CIS 会员注册
+2. 学校与设施介绍（最少 5 页）
+3. 入学申请
+4. 入学结果网上查询
+5. 入学电邮确认
+
+技术跟 SEHS4701 tutorial 同一套。Thymeleaf 是在 https://start.spring.io/ 勾选的 Spring Boot 函数库，不是另外一套软件。页面用自己的 CSS 文件，跟 eShop tutorial 一样。
+
+- Java 21（OpenJDK，Tutorial 4）
+- Eclipse
+- Maven
+- Spring Boot
+- Spring Web
+- Thymeleaf（Tutorial 7b）
+- Spring Data JPA
+- MySQL Driver
+- MySQL 8
+- Spring Mail：项目必须寄信，加入方式和 MySQL Driver 相同
+
+电脑里已有较新版本的人不用重装。Java 发布版本设成 21，SQL 只写 MySQL 8 看得懂的语法。
+
+## 2. 文件夹
+
+```text
+sas/
+├── README.md
+├── docs/                  # 规格草稿、线框、流程图（不是最终 30 页 PDF）
+│   ├── business-rules/
+│   ├── ui/
+│   ├── database/
+│   ├── workflow/
+│   └── uat/
+├── src/                   # Spring Boot 项目
+└── db/
+    ├── schema.sql
+    └── seed.sql
+```
+
+评分用的规格是一份最多 30 页的 PDF。草稿放 `docs/`。组长最后才合并成交卷 PDF。
+
+## 3. 角色
+
+| 人 | 工作 | 负责 |
+| --- | --- | --- |
+| Backend（1–2 人，组长是其中一人） | 程序 | 登录、电邮验证码、确认与结果电邮、申请状态、学位上限 |
+| Frontend（2 人） | 程序 | 会员页、管理员页、5 页学校介绍 |
+| 背景与规则（2 人） | 规格 | 客户背景、假设、Business Rules |
+| 界面（2 人） | 规格 | 画面编号、wireframe、五页学校介绍的英文文案 |
+| 数据库与流程（2 人） | 规格 | ERD、数据字典、`schema.sql`、`seed.sql`、流程图 |
+| 测试与统稿（2 人） | 规格 | UAT、需求对照表、英文校对、控制在 30 页以内 |
+| 全组（6 人） | 规格 | 交卷前再检视整份 functional specification |
+
+一个人可以负责多于一个分类。写程序的人照 `docs/` 和 `db/` 里的规格实现。
+
+## 4. 分支规则
+
+`main` 必须随时可以运行。不要直接 commit 到 `main`。
+
+分支名称：
+
+- `feature/registration`
+- `feature/school-pages`
+- `feature/application`
+- `feature/admin-decision`
+- `feature/email`
+- `docs/business-rules`
+- `docs/wireframes`
+- `docs/database`
+- `docs/uat`
+- `fix/seat-count`
+
+流程：
+
+1. 先更新 `main`。
+2. 从 `main` 开分支。
+3. 在自己的分支 commit。
+4. 推上 GitHub。
+5. 开 Pull Request 合并入 `main`。
+6. 另一个人 review。
+7. 组长按 merge。
+
+Commit 讯息例子：
+
+```text
+feat: add email OTP on registration
+fix: block Success when seats are full
+docs: add S1-S6 seat rules
+db: add application status table
+test: add UAT for offer reject
+```
+
+## 5. 组员：第一次使用
+
+先安装 Git。写程序的人再安装 JDK 21 和 MySQL 8，或使用组长提供的数据库。接受 GitHub 邀请后：
+
+```powershell
+git clone https://github.com/Onino1741/sehs4701-sas.git
+cd sehs4701-sas
+git checkout main
+git pull
+git checkout -b docs/your-task
+```
+
+把 `docs/your-task` 换成第 4 节你的分支名称。
+
+每天开工前：
+
+```powershell
+git checkout main
+git pull
+git checkout your-branch
+git merge main
+```
+
+这样你的分支会包含别人已经合并的内容。
+
+保存并上传：
+
+```powershell
+git status
+git add path/to/your/files
+git commit -m "docs: describe what changed"
+git push -u origin your-branch
+```
+
+之后到 GitHub → **Pull requests → New pull request**。Base 选 `main`，compare 选你的分支。写明完成了什么、对应哪个画面或哪条规则，并请组长 review。
+
+如果 `git push` 被拒绝，代表 GitHub 上你的这条分支已经有你电脑没有的 commit。留在自己的分支，执行：
+
+```powershell
+git pull
+```
+
+打开有冲突的文件，改完后：
+
+```powershell
+git add .
+git commit -m "fix: merge the remote branch"
+git push
+```
+
+## 6. 评分表
+
+总分 100。老师表格上的等级线：
+
+| 由 | 等级 |
+| --- | --- |
+| 90 | A+ |
+| 80 | A |
+| 75 | A- |
+| 70 | B+ |
+| 65 | B |
+| 61 | B- |
+| 57 | C+ |
+| 53 | C |
+| 49 | C |
+| 45 | D+ |
+| 40 | D |
+| 0 | F |
+
+每一项分为 Well Completed、Good、Fair、Poor、Missing。
+
+| 部分 | 项目 | 分数 |
+| --- | --- | --- |
+| Problem Analysis | Project understanding | 5 |
+| Problem Analysis | Requirement analysis | 5 |
+| Problem Analysis | Reasonable assumptions | 5 |
+| Problem Analysis | Organization background | 5 |
+| Design and Implementation | Business Rules | 10 |
+| Design and Implementation | UI and Database Designs | 10 |
+| Design and Implementation | System / Work Flow | 15 |
+| Design and Implementation | Programming Skills | 15 |
+| Design and Implementation | Test Specification | 10 |
+| Specification Writing and Presentation | Content organization | 5 |
+| Specification Writing and Presentation | Clarity（表、图） | 5 |
+| Specification Writing and Presentation | Use of English | 5 |
+| Specification Writing and Presentation | Group Presentation | 5 |
+
+分数最重的是 System / Work Flow（15）、Programming Skills（15）、Business Rules（10）、UI and Database Designs（10）、Test Specification（10）。一条规则如果只写在规格里，程序和测试都没有，会在多于一个项目失分。
+
+## 7. 本组要做的六条规则
+
+六条都在范围内。三条来自题目，三条是组内假设，用来取得 Reasonable assumptions 的分数。每一条都要有业务规则、可运行的程序，以及一条测试。
+
+| # | 规则 | 来源 |
+| --- | --- | --- |
+| 1 | 录取后 7 日内必须接受或拒绝。到期前寄一封提醒。没有回复当作拒绝。 | 组内假设。题目用提醒信作为可以加的例子。 |
+| 2 | 同一会员对同一课程只能有一份有效申请。 | 组内假设 |
+| 3 | 课程截止日期前，管理员不能填结果。截止日期后，会员不能再改申请。 | 题目：管理员在截止日期后才决定每份申请。 |
+| 4 | Success 人数不可以超过该课程级别的学位。学位已满时，系统拒绝再填 Success。 | 题目 |
+| 5 | 会员拒绝录取后，该学位空出。管理员可以把一份 Wait 改成 Success，系统寄信给该会员。 | 题目 |
+| 6 | 管理员账号写在 `seed.sql`。不可以用公开注册页自己注册。 | 组内假设 |
