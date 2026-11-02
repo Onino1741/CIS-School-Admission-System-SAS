@@ -21,14 +21,20 @@ Required functions:
 4. Online Enquiry for Admission Result
 5. Admission Email Acknowledgement
 
-Stack. The project targets these versions. A newer JDK or MySQL already on a computer can stay. Set the Java release to 21, and write SQL that MySQL 8.4 accepts.
+Stack. Use the same tools as the SEHS4701 tutorials. Thymeleaf is a Spring Boot library added at https://start.spring.io/. It is not a separate program. Pages use our own CSS file, as in the eShop tutorial.
 
-- Java 21
+- Java 21 (OpenJDK, Tutorial 4)
+- Eclipse
+- Maven
 - Spring Boot
-- Spring Security
-- Thymeleaf + Bootstrap
-- MySQL 8.4
-- Spring Mail
+- Spring Web
+- Thymeleaf (Tutorial 7b)
+- Spring Data JPA
+- MySQL Driver
+- MySQL 8
+- Spring Mail, added the same way as the MySQL Driver, because the project must send email
+
+A newer JDK or MySQL already on a computer can stay. Set the Java release to 21, and write SQL that MySQL 8 accepts.
 
 ---
 
@@ -176,14 +182,20 @@ git push
 4. 入學結果網上查詢
 5. 入學電郵確認
 
-技術版本已定。專案以這兩版為準。電腦裡已有較新版本的人不用重裝：Java 釋放版本設成 21，SQL 只寫 MySQL 8.4 看得懂的語法。
+技術跟 SEHS4701 tutorial 同一套。Thymeleaf 是在 https://start.spring.io/ 勾選的 Spring Boot 函式庫，不是另外一套軟體。頁面用自己的 CSS 檔，跟 eShop tutorial 一樣。
 
-- Java 21
+- Java 21（OpenJDK，Tutorial 4）
+- Eclipse
+- Maven
 - Spring Boot
-- Spring Security
-- Thymeleaf + Bootstrap
-- MySQL 8.4
-- Spring Mail
+- Spring Web
+- Thymeleaf（Tutorial 7b）
+- Spring Data JPA
+- MySQL Driver
+- MySQL 8
+- Spring Mail：專案必須寄信，加入方式和 MySQL Driver 相同
+
+電腦裡已有較新版本的人不用重裝。Java 釋放版本設成 21，SQL 只寫 MySQL 8 看得懂的語法。
 
 ## 2. 資料夾
 
