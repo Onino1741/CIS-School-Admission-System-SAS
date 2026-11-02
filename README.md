@@ -168,6 +168,60 @@ git push
 
 ---
 
+## 6. Marking
+
+Total: 100. The grade lines on the teacher's sheet are:
+
+| From | Grade |
+| --- | --- |
+| 90 | A+ |
+| 80 | A |
+| 75 | A- |
+| 70 | B+ |
+| 65 | B |
+| 61 | B- |
+| 57 | C+ |
+| 53 | C |
+| 49 | C |
+| 45 | D+ |
+| 40 | D |
+| 0 | F |
+
+Each row is marked Well Completed, Good, Fair, Poor, or Missing.
+
+| Aspect | Criteria | Weight |
+| --- | --- | --- |
+| Problem Analysis | Project understanding | 5 |
+| Problem Analysis | Requirement analysis | 5 |
+| Problem Analysis | Reasonable assumptions | 5 |
+| Problem Analysis | Organization background | 5 |
+| Design and Implementation | Business Rules | 10 |
+| Design and Implementation | UI and Database Designs | 10 |
+| Design and Implementation | System / Work Flow | 15 |
+| Design and Implementation | Programming Skills | 15 |
+| Design and Implementation | Test Specification | 10 |
+| Specification Writing and Presentation | Content organization | 5 |
+| Specification Writing and Presentation | Clarity (tables, charts) | 5 |
+| Specification Writing and Presentation | Use of English | 5 |
+| Specification Writing and Presentation | Group Presentation | 5 |
+
+The heavy rows are System / Work Flow (15), Programming Skills (15), Business Rules (10), UI and Database Designs (10), and Test Specification (10). A rule that is only written in the specification, and is missing from the program and the tests, loses marks in more than one row.
+
+## 7. Rules this group will implement
+
+All six are in scope. Three come from the brief. Three are group assumptions, included so the assumptions mark is earned. Each rule needs a business-rule entry, working code, and a test case.
+
+| # | Rule | Source |
+| --- | --- | --- |
+| 1 | After an offer, the member has 7 days to accept or reject. One reminder email is sent before that deadline. No reply counts as a reject. | Group assumption. The brief uses a reminder email as its example. |
+| 2 | One member can hold only one active application for the same programme. | Group assumption |
+| 3 | Before the programme deadline, the administrator cannot set a result. After the deadline, the member cannot change the application. | Brief: the administrator determines each application after the deadline. |
+| 4 | The number of Success results cannot exceed the seats at that programme level. The system refuses another Success when the level is full. | Brief |
+| 5 | When a member rejects an offer, that seat becomes free. The administrator may change one Wait application to Success, and the system emails that member. | Brief |
+| 6 | The administrator account is created in `seed.sql`. It cannot be registered from the public registration page. | Group assumption |
+
+---
+
 # 繁體中文
 
 ## 1. 我們在做什麼
@@ -318,3 +372,55 @@ git add .
 git commit -m "fix: merge main into your-branch"
 git push
 ```
+
+## 6. 評分表
+
+總分 100。老師表格上的等級線：
+
+| 由 | 等級 |
+| --- | --- |
+| 90 | A+ |
+| 80 | A |
+| 75 | A- |
+| 70 | B+ |
+| 65 | B |
+| 61 | B- |
+| 57 | C+ |
+| 53 | C |
+| 49 | C |
+| 45 | D+ |
+| 40 | D |
+| 0 | F |
+
+每一項分為 Well Completed、Good、Fair、Poor、Missing。
+
+| 部分 | 項目 | 分數 |
+| --- | --- | --- |
+| Problem Analysis | Project understanding | 5 |
+| Problem Analysis | Requirement analysis | 5 |
+| Problem Analysis | Reasonable assumptions | 5 |
+| Problem Analysis | Organization background | 5 |
+| Design and Implementation | Business Rules | 10 |
+| Design and Implementation | UI and Database Designs | 10 |
+| Design and Implementation | System / Work Flow | 15 |
+| Design and Implementation | Programming Skills | 15 |
+| Design and Implementation | Test Specification | 10 |
+| Specification Writing and Presentation | Content organization | 5 |
+| Specification Writing and Presentation | Clarity（表、圖） | 5 |
+| Specification Writing and Presentation | Use of English | 5 |
+| Specification Writing and Presentation | Group Presentation | 5 |
+
+分數最重的是 System / Work Flow（15）、Programming Skills（15）、Business Rules（10）、UI and Database Designs（10）、Test Specification（10）。一條規則如果只寫在規格裡，程式和測試都沒有，會在多於一個項目失分。
+
+## 7. 本組要做的六條規則
+
+六條都在範圍內。三條來自題目，三條是組內假設，用來取得 Reasonable assumptions 的分數。每一條都要有業務規則、可運行的程式，以及一條測試。
+
+| # | 規則 | 來源 |
+| --- | --- | --- |
+| 1 | 取錄後 7 日內必須接受或拒絕。到期前寄一封提醒。沒有回覆當作拒絕。 | 組內假設。題目用提醒信作為可以加的例子。 |
+| 2 | 同一會員對同一課程只能有一份有效申請。 | 組內假設 |
+| 3 | 課程截止日期前，管理員不能填結果。截止日期後，會員不能再改申請。 | 題目：管理員在截止日期後才決定每份申請。 |
+| 4 | Success 人數不可以超過該課程級別的學位。學位已滿時，系統拒絕再填 Success。 | 題目 |
+| 5 | 會員拒絕取錄後，該學位空出。管理員可以把一份 Wait 改成 Success，系統寄信給該會員。 | 題目 |
+| 6 | 管理員帳號寫在 `seed.sql`。不可以用公開註冊頁自己註冊。 | 組內假設 |
