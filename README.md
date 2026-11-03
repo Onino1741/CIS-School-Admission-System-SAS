@@ -63,13 +63,25 @@ The marked specification is a PDF of at most 30 pages. Keep drafts in `docs/`. T
 
 | Person | Work | Owns |
 | --- | --- | --- |
-| Backend (1–2, leader is one) | Code | Login, email OTP, acknowledgement emails, application status, seat limit |
-| Frontend (2) | Code | Member pages, admin pages, 5 school pages |
-| Background and rules (2) | Specification | Client background, assumptions, business rules |
-| Interface (2) | Specification | Screen IDs, wireframes, English copy for the 5 school pages |
-| Database and workflow (2) | Specification | ERD, data dictionary, `schema.sql`, `seed.sql`, workflow diagrams |
-| Test and edit (2) | Specification | UAT cases, traceability table, English edit, 30-page limit |
+| Backend (1; the leader. Another person may join) | Code | Login, email OTP, acknowledgement and result emails, application status, seat limit |
+| Frontend (1–2) | Code | Member pages, admin pages, and the 5 school pages, using the agreed screens |
+| Background and rules (2) | Specification | Client background, requirement analysis, group assumptions, Business Rules table |
+| UI (2) | Specification | Screen IDs, wireframes or mockups, English copy for the 5 school pages |
+| Database and workflow (2) | Specification | ERD, data dictionary, `schema.sql`, `seed.sql`, four workflow diagrams |
+| Test and edit (2) | Specification | UAT, traceability table, English edit, 30-page limit |
 | Whole group (6) | Specification | Read the full functional specification again before it is submitted |
+
+Backend uses the tutorial Spring Boot layers: controller, service, repository, and domain. Rules about application status, seats, and email are implemented in this part.
+
+Frontend uses Spring Boot, Thymeleaf, HTML, and CSS. The pages follow the business rules and the numbered screens.
+
+Background and rules covers the five required functions and the full Business Rules table, including the assumptions in section 7. Every rule has an ID.
+
+UI lists every screen and numbers it before the pages are built. Wireframes or mockups include success, failure, a wrong verification code, seats full, reject, and reassignment. This part also writes the English copy for the five school pages.
+
+Database and workflow draws the ERD and data dictionary, and writes `schema.sql` and `seed.sql`. The seed data includes an administrator account, programmes, and the S1–S6 seats and deadlines. The four workflows are registration, application submission, the administrator decision, and reassignment after a reject. Backend codes against these tables.
+
+Test and edit writes the UAT. Each important rule has preconditions, steps, and an expected result, for both success and failure. This part edits the English, keeps the specification within 30 pages, and adds one traceability page linking each function, rule ID, screen ID, database table, and test ID.
 
 One person may take more than one row. The programmers implement the files in `docs/` and `db/`.
 
@@ -269,13 +281,25 @@ sas/
 
 | 人 | 工作 | 負責 |
 | --- | --- | --- |
-| Backend（1–2 人，組長是其中一人） | 程式 | 登入、電郵驗證碼、確認與結果電郵、申請狀態、學位上限 |
-| Frontend（2 人） | 程式 | 會員頁、管理員頁、5 頁學校介紹 |
-| 背景與規則（2 人） | 規格 | 客戶背景、假設、Business Rules |
-| 介面（2 人） | 規格 | 畫面編號、wireframe、五頁學校介紹的英文文案 |
-| 資料庫與流程（2 人） | 規格 | ERD、資料字典、`schema.sql`、`seed.sql`、流程圖 |
-| 測試與統稿（2 人） | 規格 | UAT、需求對照表、英文校對、控制在 30 頁以內 |
+| Backend（1 人，組長負責；想一起做的可以加入） | 程式 | 登入、電郵驗證碼、確認信和結果信、申請狀態、學位上限 |
+| Frontend（1–2 人） | 程式 | 照已定畫面做會員頁、管理員頁、5 頁學校介紹 |
+| 背景與規則（2 人） | 規格 | 客戶背景、需求分析、組內假設、Business Rules 表 |
+| UI（2 人） | 規格 | 畫面編號、wireframe／mockup、五頁學校介紹的英文文案 |
+| 資料庫與流程（2 人） | 規格 | ERD、資料字典、`schema.sql`、`seed.sql`、四張流程圖 |
+| 測試與統稿（2 人） | 規格 | UAT、對照表、英文校對、30 頁以內 |
 | 全組（6 人） | 規格 | 交卷前再檢視整份 functional specification |
+
+Backend 用課堂的 Spring Boot：controller、service、repository、domain。和申請狀態、學位、電郵有關的規則，由這裡做進系統。
+
+Frontend 用課堂的 Spring Boot、Thymeleaf、HTML 和 CSS。業務規則由規格組寫，頁面照著做。
+
+背景與規則要寫五個必備功能，以及完整 Business Rules（包括第 7 節的組內假設）。每條規則要有編號。
+
+UI 先列出全部畫面並編號，再畫 wireframe 或 mockup。要包括成功、失敗、驗證碼錯誤、學位已滿、拒絕和改派。五頁學校介紹的英文內容也由這裡寫。Frontend 按這些編號做網頁。
+
+資料庫與流程負責 ERD、資料字典、`schema.sql` 和 `seed.sql`。seed 要有管理員帳號、課程，以及 S1–S6 的學位和截止日期。四張流程是：註冊、遞交申請、管理員審批、拒絕後改派。Backend 按這些資料表寫程式。
+
+測試與統稿負責 UAT。每條重要規則都要有前置條件、操作步驟和預期結果，成功和失敗都要測。最後校對全份英文，把規格收在 30 頁以內，並做一頁對照：功能、規則編號、畫面編號、資料表、測試編號。
 
 一個人可以負責多於一個分類。寫程式的人照 `docs/` 和 `db/` 裡的規格實作。
 
@@ -469,13 +493,25 @@ sas/
 
 | 人 | 工作 | 负责 |
 | --- | --- | --- |
-| Backend（1–2 人，组长是其中一人） | 程序 | 登录、电邮验证码、确认与结果电邮、申请状态、学位上限 |
-| Frontend（2 人） | 程序 | 会员页、管理员页、5 页学校介绍 |
-| 背景与规则（2 人） | 规格 | 客户背景、假设、Business Rules |
-| 界面（2 人） | 规格 | 画面编号、wireframe、五页学校介绍的英文文案 |
-| 数据库与流程（2 人） | 规格 | ERD、数据字典、`schema.sql`、`seed.sql`、流程图 |
-| 测试与统稿（2 人） | 规格 | UAT、需求对照表、英文校对、控制在 30 页以内 |
+| Backend（1 人，组长负责；想一起做的可以加入） | 程序 | 登录、电邮验证码、确认信和结果信、申请状态、学位上限 |
+| Frontend（1–2 人） | 程序 | 按照已定画面做会员页、管理员页、5 页学校介绍 |
+| 背景与规则（2 人） | 规格 | 客户背景、需求分析、组内假设、Business Rules 表 |
+| UI（2 人） | 规格 | 画面编号、wireframe／mockup、五页学校介绍的英文文案 |
+| 数据库与流程（2 人） | 规格 | ERD、数据字典、`schema.sql`、`seed.sql`、四张流程图 |
+| 测试与统稿（2 人） | 规格 | UAT、对照表、英文校对、30 页以内 |
 | 全组（6 人） | 规格 | 交卷前再检视整份 functional specification |
+
+Backend 用课堂的 Spring Boot：controller、service、repository、domain。和申请状态、学位、电邮有关的规则，由这里做进系统。
+
+Frontend 用课堂的 Spring Boot、Thymeleaf、HTML 和 CSS。业务规则由规格组写，页面照着做。
+
+背景与规则要写五个必备功能，以及完整 Business Rules（包括第 7 节的组内假设）。每条规则要有编号。
+
+UI 先列出全部画面并编号，再画 wireframe 或 mockup。要包括成功、失败、验证码错误、学位已满、拒绝和改派。五页学校介绍的英文内容也由这里写。Frontend 按这些编号做网页。
+
+数据库与流程负责 ERD、数据字典、`schema.sql` 和 `seed.sql`。seed 要有管理员账号、课程，以及 S1–S6 的学位和截止日期。四张流程是：注册、递交申请、管理员审批、拒绝后改派。Backend 按这些数据表写程序。
+
+测试与统稿负责 UAT。每条重要规则都要有前置条件、操作步骤和预期结果，成功和失败都要测。最后校对全份英文，把规格收在 30 页以内，并做一页对照：功能、规则编号、画面编号、数据表、测试编号。
 
 一个人可以负责多于一个分类。写程序的人照 `docs/` 和 `db/` 里的规格实现。
 
