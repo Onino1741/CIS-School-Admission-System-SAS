@@ -205,18 +205,15 @@ Each row is marked Well Completed, Good, Fair, Poor, or Missing.
 
 The heavy rows are System / Work Flow (15), Programming Skills (15), Business Rules (10), UI and Database Designs (10), and Test Specification (10). A rule that is only written in the specification, and is missing from the program and the tests, loses marks in more than one row.
 
-## 7. Rules this group will implement
+## 7. Group assumptions
 
-All six are in scope. Three come from the brief. Three are group assumptions, included so the assumptions mark is earned. Each rule needs a business-rule entry, working code, and a test case.
+The complete business-rule table is written in `docs/business-rules/`. It covers every requirement in the brief, and each rule has an ID. The three rows below are group assumptions. The brief does not fix these. Each one still needs a business-rule entry, working code, and a test case.
 
-| # | Rule | Source |
-| --- | --- | --- |
-| 1 | After an offer, the member has 7 days to accept or reject. One reminder email is sent before that deadline. No reply counts as a reject. | Group assumption. The brief only requires the member to accept or reject after login. A reminder email is the brief’s example. |
-| 2 | One member can hold only one active application for the same programme and level (S1–S6). After that programme’s deadline, the member cannot change the application. | Group assumption |
-| 3 | The administrator may enter a result only after that programme’s application deadline, and cannot set Success, Fail, or Wait before the deadline. | Brief |
-| 4 | The number of Success results for a programme level cannot exceed its seats. The system refuses another Success when that level is full. | Brief |
-| 5 | After a member rejects an offer, that application no longer counts toward Success. The administrator may change one Wait application to Success, and the system emails that member. | Brief |
-| 6 | The administrator account is created only in `seed.sql`. It cannot be registered from the public registration page. | Group assumption |
+| # | Assumption |
+| --- | --- |
+| 1 | After an offer, the member has 7 days to accept or reject. One reminder email is sent before that deadline. No reply counts as a reject. |
+| 2 | One member can hold only one active application for the same programme and level (S1–S6). After that programme’s deadline, the member cannot change the application. |
+| 3 | The administrator account is created only in `seed.sql`. It cannot be registered from the public registration page. |
 
 ---
 
@@ -408,18 +405,15 @@ git push
 
 分數最重的是 System / Work Flow（15）、Programming Skills（15）、Business Rules（10）、UI and Database Designs（10）、Test Specification（10）。一條規則如果只寫在規格裡，程式和測試都沒有，會在多於一個項目失分。
 
-## 7. 本組要做的六條規則
+## 7. 組內假設
 
-六條都在範圍內。三條來自題目，三條是組內假設，用來取得 Reasonable assumptions 的分數。每一條都要有業務規則、可運行的程式，以及一條測試。
+完整 Business Rules 由規格組寫在 `docs/business-rules/`，要涵蓋題目全部要求，每條有編號。下面 3 條是題目沒有寫死、由本組決定的假設。每一條都要寫進規格、做成程式，並有測試。
 
-| # | 規則 | 來源 |
-| --- | --- | --- |
-| 1 | 取錄後 7 日內必須接受或拒絕。到期前寄一封提醒。沒有回覆當作拒絕。 | 組內假設。題目只要求會員登入後接受或拒絕，提醒信是題目舉的例子。 |
-| 2 | 同一會員對同一課程、同一級別（S1–S6）只能有一份有效申請。截止日期後，會員不能再修改該申請。 | 組內假設 |
-| 3 | 管理員只可以在該課程申請截止日期之後填寫結果。截止日期前不能填 Success、Fail 或 Wait。 | 題目 |
-| 4 | 同一課程、同一級別的 Success 人數不可以超過學位上限。已滿時，系統拒絕再填 Success。 | 題目 |
-| 5 | 會員拒絕取錄後，該申請不再計入 Success 人數。管理員可以把另一份 Wait 改成 Success，系統寄信給該會員。 | 題目 |
-| 6 | 管理員帳號只由 `seed.sql` 建立，不能經公開註冊頁註冊。 | 組內假設 |
+| # | 假設 |
+| --- | --- |
+| 1 | 取錄後 7 日內必須接受或拒絕。到期前寄一封提醒。沒有回覆當作拒絕。 |
+| 2 | 同一會員對同一課程、同一級別（S1–S6）只能有一份有效申請。截止日期後，會員不能再修改該申請。 |
+| 3 | 管理員帳號只由 `seed.sql` 建立，不能經公開註冊頁註冊。 |
 
 ---
 
@@ -611,15 +605,12 @@ git push
 
 分数最重的是 System / Work Flow（15）、Programming Skills（15）、Business Rules（10）、UI and Database Designs（10）、Test Specification（10）。一条规则如果只写在规格里，程序和测试都没有，会在多于一个项目失分。
 
-## 7. 本组要做的六条规则
+## 7. 组内假设
 
-六条都在范围内。三条来自题目，三条是组内假设，用来取得 Reasonable assumptions 的分数。每一条都要有业务规则、可运行的程序，以及一条测试。
+完整 Business Rules 由规格组写在 `docs/business-rules/`，要涵盖题目全部要求，每条有编号。下面 3 条是题目没有写死、由本组决定的假设。每一条都要写进规格、做成程序，并有测试。
 
-| # | 规则 | 来源 |
-| --- | --- | --- |
-| 1 | 录取后 7 日内必须接受或拒绝。到期前寄一封提醒。没有回复当作拒绝。 | 组内假设。题目只要求会员登录后接受或拒绝，提醒信是题目举的例子。 |
-| 2 | 同一会员对同一课程、同一级别（S1–S6）只能有一份有效申请。截止日期后，会员不能再修改该申请。 | 组内假设 |
-| 3 | 管理员只可以在该课程申请截止日期之后填写结果。截止日期前不能填 Success、Fail 或 Wait。 | 题目 |
-| 4 | 同一课程、同一级别的 Success 人数不可以超过学位上限。已满时，系统拒绝再填 Success。 | 题目 |
-| 5 | 会员拒绝录取后，该申请不再计入 Success 人数。管理员可以把另一份 Wait 改成 Success，系统寄信给该会员。 | 题目 |
-| 6 | 管理员账号只由 `seed.sql` 建立，不能经公开注册页注册。 | 组内假设 |
+| # | 假设 |
+| --- | --- |
+| 1 | 录取后 7 日内必须接受或拒绝。到期前寄一封提醒。没有回复当作拒绝。 |
+| 2 | 同一会员对同一课程、同一级别（S1–S6）只能有一份有效申请。截止日期后，会员不能再修改该申请。 |
+| 3 | 管理员账号只由 `seed.sql` 建立，不能经公开注册页注册。 |
