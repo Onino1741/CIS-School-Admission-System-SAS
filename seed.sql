@@ -1,15 +1,28 @@
 USE cis_sas;
-INSERT INTO users (name, hkid, phone, email, password_hash, role, email_verified)
-VALUES ('SAS Administrator','A0000000','90000000','admin@cis.edu.hk',
-        '$2a$10$7EqJtq98hPqEX7fNZaFWoO.5.tZ5d2Xj6rC1x6fO8V1s4w2H1G3K2','ADMIN',TRUE);
+
 INSERT INTO programmes (code, name, description) VALUES
-('DSE','Hong Kong Diploma of Secondary Education','DSE programme offered by CIS'),
-('IB','International Baccalaureate','IB programme offered by CIS');
+  ('DSE', 'Hong Kong Diploma of Secondary Education', 'CIS DSE secondary programme.'),
+  ('IB', 'International Baccalaureate', 'CIS IB secondary programme.');
 
-INSERT INTO programme_places (programme_id, level, capacity, deadline) VALUES
-(1,'S1',170,'2026-12-15'),(1,'S2',170,'2026-12-15'),(1,'S3',170,'2026-12-15'),
-(1,'S4',170,'2026-12-15'),(1,'S5',170,'2026-12-15'),(1,'S6',170,'2026-12-15');
+INSERT INTO programme_places (programme_id, level, capacity, deadline)
+SELECT p.id, lvl.level, lvl.capacity, lvl.deadline
+FROM programmes p
+JOIN (
+  SELECT 'DSE' AS code, 'S1' AS level, 2 AS capacity, '2026-12-31' AS deadline
+  UNION ALL SELECT 'DSE', 'S2', 30, '2026-11-01'
+  UNION ALL SELECT 'DSE', 'S3', 30, '2026-12-31'
+  UNION ALL SELECT 'DSE', 'S4', 30, '2026-12-31'
+  UNION ALL SELECT 'DSE', 'S5', 30, '2026-12-31'
+  UNION ALL SELECT 'DSE', 'S6', 30, '2026-12-31'
+  UNION ALL SELECT 'IB', 'S1', 20, '2026-12-31'
+  UNION ALL SELECT 'IB', 'S2', 20, '2026-12-31'
+  UNION ALL SELECT 'IB', 'S3', 20, '2026-12-31'
+  UNION ALL SELECT 'IB', 'S4', 20, '2026-12-31'
+  UNION ALL SELECT 'IB', 'S5', 20, '2026-12-31'
+  UNION ALL SELECT 'IB', 'S6', 20, '2026-12-31'
+) AS lvl ON lvl.code = p.code;
 
-INSERT INTO programme_places (programme_id, level, capacity, deadline) VALUES
-(2,'S1',170,'2026-12-15'),(2,'S2',170,'2026-12-15'),(2,'S3',170,'2026-12-15'),
-(2,'S4',170,'2026-12-15'),(2,'S5',170,'2026-12-15'),(2,'S6',170,'2026-12-15');
+-- Do not insert a fake admin password hash here.
+-- Start the Spring Boot app once; DataSeeder creates:
+--   email: admin@cis.edu.hk
+--   password: Admin#12345

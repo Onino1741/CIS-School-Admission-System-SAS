@@ -1,3 +1,4 @@
+-- CIS SAS schema (aligned with Functional Spec + Spring Boot backend)
 CREATE DATABASE IF NOT EXISTS cis_sas
   CHARACTER SET utf8mb4
   COLLATE utf8mb4_unicode_ci;
@@ -90,3 +91,7 @@ CREATE TABLE audit_log (
   CONSTRAINT fk_audit_application FOREIGN KEY (application_id) REFERENCES applications (id),
   CONSTRAINT fk_audit_admin FOREIGN KEY (admin_id) REFERENCES users (id)
 );
+
+CREATE INDEX idx_app_status ON applications (status);
+CREATE INDEX idx_app_place ON applications (programme_place_id);
+CREATE INDEX idx_vc_user ON verification_codes (user_id);

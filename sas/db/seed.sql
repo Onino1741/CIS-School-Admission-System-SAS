@@ -22,5 +22,7 @@ JOIN (
   UNION ALL SELECT 'IB', 'S6', 20, '2026-12-31'
 ) AS lvl ON lvl.code = p.code;
 
--- The running application also creates this administrator on startup.
--- Login: admin@cis.edu.hk / Admin#12345
+-- Do not insert a fake admin password hash here.
+-- Start the Spring Boot app once; DataSeeder creates:
+--   email: admin@cis.edu.hk
+--   password: Admin#12345
