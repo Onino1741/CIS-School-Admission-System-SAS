@@ -79,7 +79,7 @@ Background and rules covers the five required functions and the full Business Ru
 
 UI lists every screen and numbers it before the pages are built. Wireframes or mockups include success, failure, a wrong verification code, seats full, reject, and reassignment. This part also writes the English copy for the five school pages.
 
-Database and workflow draws the ERD and data dictionary, and writes `schema.sql` and `seed.sql`. The seed data includes an administrator account, programmes, and the S1–S6 seats and deadlines. The four workflows are registration, application submission, the administrator decision, and reassignment after a reject. Backend codes against these tables.
+Database and workflow draws the ERD and data dictionary, and writes `schema.sql` and `seed.sql`. The seed data includes programmes and the S1–S6 seats and deadlines. The administrator account is created by the Spring Boot startup seeder (`DataSeeder`), not by public registration. The four workflows are registration, application submission, the administrator decision, and reassignment after a reject. Backend codes against these tables.
 
 Test and edit writes the UAT. Each important rule has preconditions, steps, and an expected result, for both success and failure. This part edits the English, keeps the specification within 30 pages, and adds one traceability page linking each function, rule ID, screen ID, database table, and test ID.
 
@@ -225,7 +225,7 @@ The complete business-rule table is written in `docs/business-rules/`. It covers
 | --- | --- |
 | 1 | After an offer, the member has 7 days to accept or reject. One reminder email is sent before that deadline. No reply counts as a reject. |
 | 2 | One member can hold only one active application for the same programme and level (S1–S6). After that programme’s deadline, the member cannot change the application. |
-| 3 | The administrator account is created only in `seed.sql`. It cannot be registered from the public registration page. |
+| 3 | The administrator account is created by the Spring Boot startup seeder (`DataSeeder`). It cannot be registered from the public registration page. |
 
 ---
 
@@ -297,7 +297,7 @@ Frontend 用課堂的 Spring Boot、Thymeleaf、HTML 和 CSS。業務規則由�
 
 UI 先列出全部畫面並編號，再畫 wireframe 或 mockup。要包括成功、失敗、驗證碼錯誤、學位已滿、拒絕和改派。五頁學校介紹的英文內容也由這裡寫。Frontend 按這些編號做網頁。
 
-資料庫與流程負責 ERD、資料字典、`schema.sql` 和 `seed.sql`。seed 要有管理員帳號、課程，以及 S1–S6 的學位和截止日期。四張流程是：註冊、遞交申請、管理員審批、拒絕後改派。Backend 按這些資料表寫程式。
+資料庫與流程負責 ERD、資料字典、`schema.sql` 和 `seed.sql`。seed 要有課程，以及 S1–S6 的學位和截止日期。管理員帳號由 Spring Boot 啟動時的 seeder（`DataSeeder`）建立，不能經公開註冊頁註冊。四張流程是：註冊、遞交申請、管理員審批、拒絕後改派。Backend 按這些資料表寫程式。
 
 測試與統稿負責 UAT。每條重要規則都要有前置條件、操作步驟和預期結果，成功和失敗都要測。最後校對全份英文，把規格收在 30 頁以內，並做一頁對照：功能、規則編號、畫面編號、資料表、測試編號。
 
@@ -437,7 +437,7 @@ git push
 | --- | --- |
 | 1 | 取錄後 7 日內必須接受或拒絕。到期前寄一封提醒。沒有回覆當作拒絕。 |
 | 2 | 同一會員對同一課程、同一級別（S1–S6）只能有一份有效申請。截止日期後，會員不能再修改該申請。 |
-| 3 | 管理員帳號只由 `seed.sql` 建立，不能經公開註冊頁註冊。 |
+| 3 | 管理員帳號由 Spring Boot 啟動時的 seeder（`DataSeeder`）建立，不能經公開註冊頁註冊。 |
 
 ---
 
@@ -509,7 +509,7 @@ Frontend 用课堂的 Spring Boot、Thymeleaf、HTML 和 CSS。业务规则由�
 
 UI 先列出全部画面并编号，再画 wireframe 或 mockup。要包括成功、失败、验证码错误、学位已满、拒绝和改派。五页学校介绍的英文内容也由这里写。Frontend 按这些编号做网页。
 
-数据库与流程负责 ERD、数据字典、`schema.sql` 和 `seed.sql`。seed 要有管理员账号、课程，以及 S1–S6 的学位和截止日期。四张流程是：注册、递交申请、管理员审批、拒绝后改派。Backend 按这些数据表写程序。
+数据库与流程负责 ERD、数据字典、`schema.sql` 和 `seed.sql`。seed 要有课程，以及 S1–S6 的学位和截止日期。管理员账号由 Spring Boot 启动时的 seeder（`DataSeeder`）建立，不能经公开注册页注册。四张流程是：注册、递交申请、管理员审批、拒绝后改派。Backend 按这些数据表写程序。
 
 测试与统稿负责 UAT。每条重要规则都要有前置条件、操作步骤和预期结果，成功和失败都要测。最后校对全份英文，把规格收在 30 页以内，并做一页对照：功能、规则编号、画面编号、数据表、测试编号。
 
@@ -649,4 +649,4 @@ git push
 | --- | --- |
 | 1 | 录取后 7 日内必须接受或拒绝。到期前寄一封提醒。没有回复当作拒绝。 |
 | 2 | 同一会员对同一课程、同一级别（S1–S6）只能有一份有效申请。截止日期后，会员不能再修改该申请。 |
-| 3 | 管理员账号只由 `seed.sql` 建立，不能经公开注册页注册。 |
+| 3 | 管理员账号由 Spring Boot 启动时的 seeder（`DataSeeder`）建立，不能经公开注册页注册。 |
