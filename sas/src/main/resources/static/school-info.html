@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>CIS - School Information</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 24px; overflow-x: auto; }
+    .tab { padding: 12px 20px; cursor: pointer; border: none; background: none; font-weight: 500; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; }
+    .tab.active { color: var(--navy); border-bottom-color: var(--navy); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+  </style>
+</head>
+<body>
+  <header class="header"></header>
+  <div class="container">
+    <h2 style="color: var(--navy); margin-bottom: 20px;">School & Programme Information</h2>
+    
+    <div class="tabs">
+      <button class="tab active" data-target="p02">Background</button>
+      <button class="tab" data-target="p03">Facilities</button>
+      <button class="tab" data-target="p04">Programme</button>
+      <button class="tab" data-target="p05">Course Description</button>
+      <button class="tab" data-target="p06">Admission</button>
+    </div>
+
+    <div id="p02" class="card tab-content active">
+      <h3 class="card-title">About CIS</h3>
+      <p>CIS is an international school in Hong Kong providing DSE and IB programmes. Our dedicated faculty and modern campus foster academic excellence.</p>
+      <div class="grid-2" style="margin-top: 20px;">
+        <div><strong>Location:</strong> 88 Education Road, Kowloon</div>
+        <div><strong>Faculty:</strong> 80+ experienced teachers</div>
+      </div>
+    </div>
+
+    <div id="p03" class="card tab-content">
+      <h3 class="card-title">Facilities & Laboratories</h3>
+      <ul style="margin-left: 20px; line-height: 2;">
+        <li>Science Laboratories (Physics, Chemistry, Biology)</li>
+        <li>Computer & Innovation Hub</li>
+        <li>Library & Study Zones</li>
+        <li>Sports Complex & Pool</li>
+      </ul>
+    </div>
+
+    <div id="p04" class="card tab-content">
+      <h3 class="card-title">Programmes Offered</h3>
+      <div class="grid-2">
+        <div>
+          <h4>DSE Programme</h4>
+          <p>Hong Kong Diploma of Secondary Education, preparing students for local and overseas universities.</p>
+        </div>
+        <div>
+          <h4>IB Programme</h4>
+          <p>International Baccalaureate Diploma Programme, focusing on holistic development.</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="p05" class="card tab-content">
+      <h3 class="card-title">Course Description</h3>
+      <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
+        <tr style="background: var(--bg); text-align: left;">
+          <th style="padding: 10px; border: 1px solid var(--border);">Level</th>
+          <th style="padding: 10px; border: 1px solid var(--border);">Core Subjects</th>
+        </tr>
+        <tr>
+          <td style="padding: 10px; border: 1px solid var(--border);">S1-S3</td>
+          <td style="padding: 10px; border: 1px solid var(--border);">Chinese, English, Math, Science, Humanities</td>
+        </tr>
+        <tr>
+          <td style="padding: 10px; border: 1px solid var(--border);">S4-S6</td>
+          <td style="padding: 10px; border: 1px solid var(--border);">Electives (Physics, Chem, Bio, Econ, etc.)</td>
+        </tr>
+      </table>
+    </div>
+
+    <div id="p06" class="card tab-content">
+      <h3 class="card-title">Admission Requirements & Seats</h3>
+      <p style="margin-bottom: 16px;">Entry requires completion of previous level and an interview.</p>
+      <table style="width: 100%; border-collapse: collapse;">
+        <tr style="background: var(--bg); text-align: left;">
+          <th style="padding: 10px; border: 1px solid var(--border);">Programme</th>
+          <th style="padding: 10px; border: 1px solid var(--border);">Level</th>
+          <th style="padding: 10px; border: 1px solid var(--border);">Max Seats</th>
+        </tr>
+        <tr><td style="padding: 10px; border: 1px solid var(--border);">DSE</td><td style="padding: 10px; border: 1px solid var(--border);">S1</td><td style="padding: 10px; border: 1px solid var(--border);">2</td></tr>
+        <tr><td style="padding: 10px; border: 1px solid var(--border);">IB</td><td style="padding: 10px; border: 1px solid var(--border);">S1</td><td style="padding: 10px; border: 1px solid var(--border);">20</td></tr>
+      </table>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+  <script>
+    initHeader('info');
+    document.querySelectorAll('.tab').forEach(tab => {
+      tab.onclick = () => {
+        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        tab.classList.add('active');
+        document.getElementById(tab.dataset.target).classList.add('active');
+      };
+    });
+  </script>
+</body>
+</html>
