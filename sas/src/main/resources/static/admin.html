@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin Dashboard - CIS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .data-table { width: 100%; border-collapse: collapse; }
+    .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .data-table th { background: var(--bg); font-weight: 600; color: var(--navy); }
+    .action-group { display: flex; gap: 8px; }
+  </style>
+</head>
+<body>
+  <header class="header"></header>
+  <div class="container">
+    <h2 style="color: var(--navy); margin-bottom: 24px;">Administrator Dashboard</h2>
+    
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Application Review</h3>
+        <select class="form-control" style="width: auto;" id="filter-status">
+          <option value="">All Applications</option>
+          <option value="WAIT">Pending Decision</option>
+          <option value="SUCCESS">Success</option>
+          <option value="FAIL">Fail</option>
+        </select>
+      </div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Applicant</th>
+            <th>Programme</th>
+            <th>Submitted</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="admin-table-body">
+          <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
