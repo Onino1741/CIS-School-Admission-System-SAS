@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Register - CIS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header"></header>
+  <div class="auth-container">
+    <!-- P08 Register -->
+    <div class="card" id="step-register">
+      <h2 class="card-title" style="text-align: center; margin-bottom: 24px;">CIS Membership Registration</h2>
+      <form id="reg-form">
+        <div class="form-group"><label>Name</label><input type="text" id="reg-name" class="form-control" required></div>
+        <div class="form-group"><label>HKID</label><input type="text" id="reg-hkid" class="form-control" required></div>
+        <div class="form-group"><label>Phone</label><input type="text" id="reg-phone" class="form-control" required></div>
+        <div class="form-group"><label>Email</label><input type="email" id="reg-email" class="form-control" required></div>
+        <div class="form-group"><label>Password</label><input type="password" id="reg-pass" class="form-control" minlength="8" required></div>
+        <button type="submit" class="btn btn-primary btn-block">Register</button>
+      </form>
+    </div>
+
+    <!-- P09 Email Verification -->
+    <div class="card" id="step-verify" style="display: none;">
+      <h2 class="card-title" style="text-align: center; margin-bottom: 24px;">Email Verification</h2>
+      <p style="text-align: center; font-size: 14px; color: var(--muted); margin-bottom: 16px;">Enter the 6-digit code sent to your email.</p>
+      <form id="verify-form">
+        <div class="form-group">
+          <input type="text" id="verify-code" class="form-control" placeholder="6-digit code" maxlength="6" style="text-align: center; font-size: 20px; letter-spacing: 4px;" required>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Verify</button>
+      </form>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+  <script>
+    initHeader('register');
+    let emailToVerify = '';
+
+    document.getElementById('reg-form').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        emailToVerify = document.getElementById('reg-email').value;
+        await API.post('/api/auth/register', {
+          name: document.getElementById('reg-name').value,
+          hkid: document.getElementById('reg-hkid').value,
+          phone: document.getElementById('reg-phone').value,
+          email: emailToVerify,
+          password: document.getElementById('reg-pass').value
+        });
+        document.getElementById('step-register').style.display = 'none';
+        document.getElementById('step-verify').style.display = 'block';
+      } catch (err) {
+        // P10 Registration Fail
+        document.getElementById('step-register').innerHTML = `<div class="error-state"><h3>Registration Failed</h3><p>${err.message}</p><a href="register.html" class="btn btn-secondary">Try Again</a></div>`;
+      }
+    };
+
+    document.getElementById('verify-form').onsubmit = async (e) => {
+      e.preventDefault();
+      try {
+        await API.post('/api/auth/verify', { email: emailToVerify, code: document.getElementById('verify-code').value });
+        // P11 Registration Success
+        document.getElementById('step-verify').innerHTML = `
+          <div class="empty-state">
+            <div class="icon-large">✓</div>
+            <h3>Registration Successful!</h3>
+            <p>You are now a CIS member.</p>
+            <a href="login.html" class="btn btn-primary" style="margin-top:16px;">Sign In</a>
+          </div>
+        `;
+      } catch (err) {
+        // E01a / E01b Incorrect Code or Expired
+        document.getElementById('step-verify').innerHTML = `<div class="error-state"><h3>Verification Failed</h3><p>${err.message}</p><a href="register.html" class="btn btn-secondary">Restart</a></div>`;
+      }
+    };
+  </script>
+</body>
+</html>
