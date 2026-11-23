@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard - CIS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header"></header>
+  <div class="container">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px;">
+      <h2 style="color: var(--navy);">Member Home</h2>
+      <a href="apply.html" class="btn btn-primary">New Application</a>
+    </div>
+    <div id="applications-list"></div>
+  </div>
+  <script src="js/app.js"></script>
+  <script>
+    initHeader('dashboard');
+
+    const statusMap = {
+      'SUCCESS': { text: 'Success', class: 'badge-success' },
+      'FAIL': { text: 'Fail', class: 'badge-fail' },
+      'WAIT': { text: 'Wait', class: 'badge-wait' },
+      'PENDING': { text: 'Pending', class: 'badge-pending' },
+      'ACCEPTED': { text: 'Accepted', class: 'badge-success' },
+      'REJECTED': { text: 'Rejected', class: 'badge-fail' },
+      'EXPIRED': { text: 'Expired', class: 'badge-pending' }
+    };
+
+    async function loadApps() {
+      const user = await requireAuth();
+      if (!user) return;
+
+      try {
+        const apps = await API.get('/api/applications/mine');
+        const container = document.getElementById('applications-list');
+        
+        if (apps.length === 0) {
+          container.innerHTML = `
+            <div class="card empty-state">
+              <div class="icon-large">📄</div>
+              <h3>No applications found</h3>
+              <p>You have not submitted any applications yet.</p>
+            </div>
+          `;
+          return;
+        }
+
+        container.innerHTML = apps.map(app => {
+          const isOfferPending = app.status === 'SUCCESS' && app.offerStatus === 'PENDING';
+          const statusInfo = statusMap[app.status] || statusMap['PENDING'];
+          const offerInfo = statusMap[app.offerStatus] || statusMap['PENDING'];
+
+          return `
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <div class="card-title">${app.programmeName || 'Programme'} - ${app.level || ''}</div>
+                  <div style="font-size: 13px; color: var(--muted); margin-top: 4px;">Applied: ${new Date(app.submittedAt).toLocaleDateString()}</div>
+                </div>
+                <div style="text-align: right;">
+                  <div style="margin-bottom: 4px;">Result: <span class="badge ${statusInfo.class}">${statusInfo.text}</span></div>
+                  <div>Offer: <span class="badge ${offerInfo.class}">${offerInfo.text}</span></div>
+                </div>
+              </div>
+              
+              ${isOfferPending ? `
+                <!-- P15 Admission Result / P15-C01 / P15-C02 -->
+                <div style="background: var(--bg); padding: 16px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
+                  <div>
+                    <strong>Offer Released!</strong>
+                    <div style="font-size: 13px; color: var(--muted);">Deadline to respond: ${app.offerReplyDeadline || '7 days'}</div>
+                  </div>
+                  <div style="display: flex; gap: 8px;">
+                    <a href="offer.html?id=${app.id}&action=accept" class="btn btn-primary" style="background: var(--success);">Accept</a>
+                    <a href="offer.html?id=${app.id}&action=reject" class="btn btn-danger">Reject</a>
+                  </div>
+                </div>
+              ` : ''}
+              
+              ${app.offerStatus === 'ACCEPTED' ? '<div style="color:var(--success); font-size:14px; font-weight:500;">✓ Response recorded. Welcome to CIS!</div>' : ''}
+              ${app.offerStatus === 'REJECTED' ? '<div style="color:var(--danger); font-size:14px; font-weight:500;">Offer declined. Your place has been released.</div>' : ''}
+              ${app.offerStatus === 'EXPIRED' ? '<div style="color:var(--warning); font-size:14px; font-weight:500;">Offer expired. No reply received in time.</div>' : ''}
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        showToast(err.message);
+      }
+    }
+    loadApps();
+  </script>
+</body>
+</html>
