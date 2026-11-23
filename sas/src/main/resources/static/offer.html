@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Respond to Offer - CIS</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="header"></header>
+  <div class="auth-container">
+    <div class="card" id="offer-card" style="text-align: center;">
+      <h2 class="card-title" id="offer-title">Loading...</h2>
+      <p id="offer-desc" style="margin-bottom: 24px; color: var(--muted);"></p>
+      <div style="display: flex; gap: 12px; justify-content: center;">
+        <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">Cancel</button>
+        <button class="btn" id="confirm-btn">Confirm</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+  <script>
+    initHeader('');
+    
+    const urlParams = new URLSearchParams(window.location.search);
+    const appId = urlParams.get('id');
+    const action = urlParams.get('action'); // 'accept' or 'reject'
+
+    if (!appId || !action) window.location.href = 'dashboard.html';
+
+    const title = document.getElementById('offer-title');
+    const desc = document.getElementById('offer-desc');
+    const btn = document.getElementById('confirm-btn');
+
+    if (action === 'accept') {
+      // P15-C01
+      title.textContent = 'Accept Offer?';
+      desc.textContent = 'You are about to confirm your acceptance of the place. This action cannot be undone.';
+      btn.className = 'btn btn-primary';
+      btn.style.background = 'var(--success)';
+      btn.textContent = 'Accept Offer';
+    } else {
+      // P15-C02
+      title.textContent = 'Reject Offer?';
+      desc.textContent = 'Your place will be released to other applicants. This action cannot be undone.';
+      btn.className = 'btn btn-danger';
+      btn.textContent = 'Reject Offer';
+    }
+
+    btn.onclick = async () => {
+      try {
+        await API.post(`/api/applications/${appId}/${action}`);
+        window.location.href = 'dashboard.html';
+      } catch (err) {
+        showToast(err.message);
+      }
+    };
+  </script>
+</body>
+</html>
