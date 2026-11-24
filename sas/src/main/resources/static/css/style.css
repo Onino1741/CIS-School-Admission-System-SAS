@@ -99,12 +99,15 @@ select.form-control { cursor: pointer; }
 @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 
 /* Home page */
-.hero { background: linear-gradient(135deg, rgba(10, 29, 52, 0.94), rgba(29, 69, 119, 0.9)), repeating-linear-gradient(45deg, #123 0 12px, #134 12px 24px);
-  color: var(--white); text-align: center; padding: 84px 20px 96px; position: relative; overflow: hidden; }
-.hero::after { content: ""; position: absolute; inset: auto -10% -120px -10%; height: 220px; background: radial-gradient(closest-side, rgba(201, 162, 39, 0.35), transparent); }
-.hero .eyebrow { display: inline-block; background: rgba(243, 211, 107, 0.16); color: var(--gold-light); border: 1px solid rgba(243, 211, 107, 0.4); padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px; }
-.hero h1 { color: var(--white); font-size: 46px; max-width: 800px; margin: 0 auto 16px; }
-.hero p { color: #d3deee; font-size: 19px; max-width: 640px; margin: 0 auto 32px; }
+.hero { background:
+    linear-gradient(180deg, rgba(8, 22, 42, 0.58) 0%, rgba(10, 29, 52, 0.55) 40%, rgba(10, 29, 52, 0.78) 100%),
+    url("../img/campus-hero.png") center / cover no-repeat;
+  color: var(--white); text-align: center; padding: 96px 20px 110px; position: relative; overflow: hidden;
+  min-height: 420px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.hero::after { content: ""; position: absolute; inset: auto -10% -120px -10%; height: 220px; background: radial-gradient(closest-side, rgba(201, 162, 39, 0.28), transparent); pointer-events: none; }
+.hero .eyebrow { display: inline-block; background: rgba(243, 211, 107, 0.16); color: var(--gold-light); border: 1px solid rgba(243, 211, 107, 0.4); padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; margin-bottom: 20px; position: relative; z-index: 1; text-shadow: 0 1px 8px rgba(0,0,0,0.35); }
+.hero h1 { color: var(--white); font-size: 46px; max-width: 800px; margin: 0 auto 16px; position: relative; z-index: 1; text-shadow: 0 2px 16px rgba(0,0,0,0.45); }
+.hero p { color: #e8eef7; font-size: 19px; max-width: 640px; margin: 0 auto 32px; position: relative; z-index: 1; text-shadow: 0 1px 10px rgba(0,0,0,0.4); }
 .hero-actions { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; position: relative; z-index: 1; }
 .hero .btn-secondary { background: rgba(255, 255, 255, 0.1); color: var(--white); border-color: rgba(255, 255, 255, 0.5); }
 .hero .btn-secondary:hover { background: rgba(255, 255, 255, 0.22); }
