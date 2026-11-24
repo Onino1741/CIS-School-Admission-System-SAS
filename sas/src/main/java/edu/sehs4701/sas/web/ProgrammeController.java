@@ -23,6 +23,11 @@ public class ProgrammeController {
         return programmeService.list();
     }
 
+    @GetMapping("/places")
+    public List<PlaceResponse> allPlaces() {
+        return programmeService.allPlaces();
+    }
+
     @GetMapping("/{id}/places")
     public List<PlaceResponse> places(@PathVariable Long id) {
         return programmeService.places(id);

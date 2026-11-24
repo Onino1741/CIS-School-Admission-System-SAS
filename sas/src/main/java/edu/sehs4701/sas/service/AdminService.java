@@ -128,6 +128,28 @@ public class AdminService {
         return waiting;
     }
 
+    @Transactional
+    public ProgrammePlace updatePlace(Long adminId, Long programmePlaceId, LocalDate deadline, Integer capacity) {
+        requireAdmin(adminId);
+        ProgrammePlace place = placeRepository.findByIdWithProgramme(programmePlaceId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "That programme level does not exist."));
+        if (capacity != null) {
+            if (capacity < 0) {
+                throw new ApiException(HttpStatus.BAD_REQUEST, "Seats cannot be negative.");
+            }
+            long occupied = applicationRepository.countOccupiedSeats(
+                    place.getId(), ApplicationStatus.SUCCESS, ApplicationService.CLOSED, -1L);
+            if (capacity < occupied) {
+                throw new ApiException(HttpStatus.CONFLICT, "Seats cannot be lower than the Success results already given.");
+            }
+            place.setCapacity(capacity);
+        }
+        if (deadline != null) {
+            place.setDeadline(deadline);
+        }
+        return place;
+    }
+
     private void assertDecisionOpen(ProgrammePlace place) {
         if (!LocalDate.now(ApplicationService.ZONE).isAfter(place.getDeadline())) {
             throw new ApiException(HttpStatus.BAD_REQUEST, "Results cannot be set before the application deadline.");

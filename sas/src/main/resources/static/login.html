@@ -32,11 +32,12 @@
     document.getElementById('login-form').onsubmit = async (e) => {
       e.preventDefault();
       try {
-        await API.post('/api/auth/login', {
+        const result = await API.post('/api/auth/login', {
           email: document.getElementById('email').value,
           password: document.getElementById('password').value
         });
-        window.location.href = 'dashboard.html';
+        // P07: member goes to P12, administrator goes to P16
+        window.location.href = result.role === 'ADMIN' ? 'admin.html' : 'dashboard.html';
       } catch (err) {
         // E02 Login Failed
         document.getElementById('login-card').innerHTML = `

@@ -36,6 +36,19 @@ public class ProgrammeService {
     }
 
     @Transactional(readOnly = true)
+    public List<PlaceResponse> allPlaces() {
+        return placeRepository.findAllWithProgramme().stream()
+                .map(place -> new PlaceResponse(
+                        place.getId(),
+                        place.getProgramme().getId(),
+                        place.getProgramme().getCode(),
+                        place.getLevel().name(),
+                        place.getCapacity(),
+                        place.getDeadline().toString()))
+                .toList();
+    }
+
+    @Transactional(readOnly = true)
     public List<PlaceResponse> places(Long programmeId) {
         Programme programme = programmeRepository.findById(programmeId)
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "That programme does not exist."));

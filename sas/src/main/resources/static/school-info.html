@@ -80,19 +80,31 @@
       <h3 class="card-title">Admission Requirements & Seats</h3>
       <p style="margin-bottom: 16px;">Entry requires completion of previous level and an interview.</p>
       <table style="width: 100%; border-collapse: collapse;">
-        <tr style="background: var(--bg); text-align: left;">
+        <thead><tr style="background: var(--bg); text-align: left;">
           <th style="padding: 10px; border: 1px solid var(--border);">Programme</th>
           <th style="padding: 10px; border: 1px solid var(--border);">Level</th>
           <th style="padding: 10px; border: 1px solid var(--border);">Max Seats</th>
-        </tr>
-        <tr><td style="padding: 10px; border: 1px solid var(--border);">DSE</td><td style="padding: 10px; border: 1px solid var(--border);">S1</td><td style="padding: 10px; border: 1px solid var(--border);">2</td></tr>
-        <tr><td style="padding: 10px; border: 1px solid var(--border);">IB</td><td style="padding: 10px; border: 1px solid var(--border);">S1</td><td style="padding: 10px; border: 1px solid var(--border);">20</td></tr>
+          <th style="padding: 10px; border: 1px solid var(--border);">Application Deadline</th>
+        </tr></thead>
+        <tbody id="seat-body"><tr><td colspan="4" style="padding:10px;">Loading...</td></tr></tbody>
       </table>
     </div>
   </div>
   <script src="js/app.js"></script>
   <script>
     initHeader('info');
+    const cell = 'padding: 10px; border: 1px solid var(--border);';
+    API.get('/api/programmes/places').then(places => {
+      document.getElementById('seat-body').innerHTML = places.map(p =>
+        `<tr><td style="${cell}">${esc(p.programmeCode)}</td><td style="${cell}">${esc(p.level)}</td><td style="${cell}">${p.capacity}</td><td style="${cell}">${esc(p.deadline)}</td></tr>`
+      ).join('');
+    }).catch(() => {
+      document.getElementById('seat-body').innerHTML = `<tr><td colspan="4" style="${cell}">Not published</td></tr>`;
+    });
+    if (location.hash) {
+      const t = document.querySelector(`.tab[data-target="${location.hash.slice(1)}"]`);
+      if (t) setTimeout(() => t.click(), 0);
+    }
     document.querySelectorAll('.tab').forEach(tab => {
       tab.onclick = () => {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));

@@ -31,6 +31,9 @@
         </div>
         <button type="submit" class="btn btn-primary btn-block">Verify</button>
       </form>
+      <p style="text-align:center; margin-top:16px; font-size:14px;">
+        <a href="#" id="resend-link">Resend code</a>
+      </p>
     </div>
   </div>
   <script src="js/app.js"></script>
@@ -52,8 +55,18 @@
         document.getElementById('step-register').style.display = 'none';
         document.getElementById('step-verify').style.display = 'block';
       } catch (err) {
-        // P10 Registration Fail
-        document.getElementById('step-register').innerHTML = `<div class="error-state"><h3>Registration Failed</h3><p>${err.message}</p><a href="register.html" class="btn btn-secondary">Try Again</a></div>`;
+        // P10 Registration Failed
+        document.getElementById('step-register').innerHTML = `<div class="error-state"><h3>Registration Failed</h3><p>${esc(err.message)}</p><a href="register.html" class="btn btn-secondary">Try Again</a> <a href="login.html" class="btn btn-secondary">Sign In</a></div>`;
+      }
+    };
+
+    document.getElementById('resend-link').onclick = async (e) => {
+      e.preventDefault();
+      try {
+        await API.post('/api/auth/resend', { email: emailToVerify });
+        showToast('A new verification code has been sent.', 'success');
+      } catch (err) {
+        showToast(err.message);
       }
     };
 
@@ -72,7 +85,7 @@
         `;
       } catch (err) {
         // E01a / E01b Incorrect Code or Expired
-        document.getElementById('step-verify').innerHTML = `<div class="error-state"><h3>Verification Failed</h3><p>${err.message}</p><a href="register.html" class="btn btn-secondary">Restart</a></div>`;
+        showToast(err.message); // E01a incorrect code / E01b expired code: stay on P09 and allow Resend
       }
     };
   </script>

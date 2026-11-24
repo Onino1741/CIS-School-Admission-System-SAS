@@ -18,6 +18,7 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
             select a from Application a
             join fetch a.programmePlace p
             join fetch p.programme
+            join fetch a.student
             where a.student.id = :studentId
             order by a.submittedAt desc
             """)

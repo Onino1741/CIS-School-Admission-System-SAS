@@ -52,6 +52,18 @@ public class AdminController {
         return ApplicationResponse.from(adminService.promoteOneWait(SessionUser.requireId(session), id), true);
     }
 
+    @PostMapping("/programme-places/{id}")
+    public PlaceResponse updatePlace(@PathVariable Long id,
+                                     @RequestBody PlaceUpdateRequest request,
+                                     HttpSession session) {
+        var place = adminService.updatePlace(SessionUser.requireId(session), id, request.deadline(), request.capacity());
+        return new PlaceResponse(place.getId(), place.getProgramme().getId(), place.getProgramme().getCode(),
+                place.getLevel().name(), place.getCapacity(), place.getDeadline().toString());
+    }
+
     public record DecisionRequest(@NotNull ApplicationStatus status) {
+    }
+
+    public record PlaceUpdateRequest(java.time.LocalDate deadline, Integer capacity) {
     }
 }

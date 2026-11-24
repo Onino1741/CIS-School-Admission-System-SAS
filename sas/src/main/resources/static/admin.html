@@ -2,39 +2,132 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Admin Dashboard - CIS</title>
+  <title>Administrator Dashboard - CIS</title>
   <link rel="stylesheet" href="css/style.css">
   <style>
     .data-table { width: 100%; border-collapse: collapse; }
-    .data-table th, .data-table td { padding: 12px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; }
+    .data-table th, .data-table td { padding: 10px; text-align: left; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
     .data-table th { background: var(--bg); font-weight: 600; color: var(--navy); }
-    .action-group { display: flex; gap: 8px; }
+    .action-group { display: flex; gap: 6px; align-items: center; }
+    .action-group select, .data-table input { padding: 6px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; }
   </style>
 </head>
 <body>
   <header class="header"></header>
-  <div class="container">
+  <div class="container" style="max-width: 1100px;">
+    <!-- P16 Administrator Dashboard -->
     <h2 style="color: var(--navy); margin-bottom: 24px;">Administrator Dashboard</h2>
-    
+
+    <div class="card">
+      <div class="card-header">
+        <h3 class="card-title">Programme levels: seats, deadlines and reallocation (P18)</h3>
+      </div>
+      <table class="data-table">
+        <thead><tr><th>Programme</th><th>Level</th><th>Max seats</th><th>Deadline</th><th>Success / Wait</th><th>Action</th></tr></thead>
+        <tbody id="place-body"><tr><td colspan="6">Loading...</td></tr></tbody>
+      </table>
+    </div>
+
+    <!-- P17 Application Review -->
     <div class="card">
       <div class="card-header">
         <h3 class="card-title">Application Review</h3>
-        <select class="form-control" style="width: auto;" id="filter-status">
-          <option value="">All Applications</option>
-          <option value="WAIT">Pending Decision</option>
-          <option value="SUCCESS">Success</option>
-          <option value="FAIL">Fail</option>
-        </select>
+        <select class="form-control" style="width: auto;" id="filter-place"><option value="">All programmes and levels</option></select>
       </div>
       <table class="data-table">
         <thead>
-          <tr>
-            <th>Applicant</th>
-            <th>Programme</th>
-            <th>Submitted</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
+          <tr><th>Ref</th><th>Applicant</th><th>Programme</th><th>Submitted</th><th>Result</th><th>Published</th><th>Action</th></tr>
         </thead>
-        <tbody id="admin-table-body">
-          <tr><td colspan="5" style="text-align:center;">Loading...</td></tr>
+        <tbody id="admin-table-body"><tr><td colspan="7" style="text-align:center;">Loading...</td></tr></tbody>
+      </table>
+    </div>
+  </div>
+  <script src="js/app.js"></script>
+  <script>
+    initHeader('admin');
+    let places = [];
+    let apps = [];
+
+    async function init() {
+      const user = await requireAuth();
+      if (!user) return;
+      if (user.role !== 'ADMIN') { window.location.href = 'dashboard.html'; return; }
+      places = await API.get('/api/programmes/places');
+      const filter = document.getElementById('filter-place');
+      places.forEach(p => {
+        const o = document.createElement('option');
+        o.value = p.id; o.textContent = `${p.programmeCode} - ${p.level}`;
+        filter.appendChild(o);
+      });
+      filter.onchange = renderApps;
+      await refresh();
+    }
+
+    async function refresh() {
+      apps = await API.get('/api/admin/applications');
+      renderPlaces();
+      renderApps();
+    }
+
+    function renderPlaces() {
+      const allApps = apps; // counts follow current filter
+      document.getElementById('place-body').innerHTML = places.map(p => {
+        const mine = allApps.filter(a => a.programmePlaceId === p.id);
+        const success = mine.filter(a => a.status === 'SUCCESS' && a.offerStatus !== 'REJECTED' && a.offerStatus !== 'EXPIRED').length;
+        const wait = mine.filter(a => a.released && a.status === 'WAIT').length;
+        return `<tr>
+          <td>${esc(p.programmeCode)}</td><td>${esc(p.level)}</td>
+          <td><input type="number" min="0" id="cap-${p.id}" value="${p.capacity}" style="width:70px"></td>
+          <td><input type="date" id="dl-${p.id}" value="${p.deadline}"></td>
+          <td>${success} / ${wait}</td>
+          <td class="action-group">
+            <button class="btn btn-secondary btn-sm" onclick="savePlace(${p.id})">Save</button>
+            <button class="btn btn-primary btn-sm" onclick="promote(${p.id})">Reallocate (Wait to Success)</button>
+          </td></tr>`;
+      }).join('');
+    }
+
+    function renderApps() {
+      const body = document.getElementById('admin-table-body');
+      const placeId = document.getElementById('filter-place').value;
+      const shown = placeId ? apps.filter(a => String(a.programmePlaceId) === placeId) : apps;
+      if (shown.length === 0) { body.innerHTML = '<tr><td colspan="7" style="text-align:center;">No applications.</td></tr>'; return; }
+      body.innerHTML = shown.map(a => `
+        <tr>
+          <td>#${a.id}</td>
+          <td>${esc(a.studentName)}<br><span style="font-size:12px;color:var(--muted)">${esc(a.studentEmail)}</span></td>
+          <td>${esc(a.programmeCode)} - ${esc(a.level)}<br><span style="font-size:12px;color:var(--muted)">deadline ${esc(a.deadline)}</span></td>
+          <td>${new Date(a.submittedAt).toLocaleDateString()}</td>
+          <td>${a.status ? esc(a.status) : '<span style="color:var(--muted)">not set</span>'}
+              ${a.released && a.status === 'SUCCESS' ? '<br><span style="font-size:12px;color:var(--muted)">offer: ' + esc(a.offerStatus) + '</span>' : ''}</td>
+          <td>${a.released ? 'Released' : 'Not released'}</td>
+          <td>${a.released ? '' : `
+            <div class="action-group">
+              <select id="res-${a.id}">
+                <option value="SUCCESS" ${a.status === 'SUCCESS' ? 'selected' : ''}>Success</option>
+                <option value="FAIL" ${a.status === 'FAIL' ? 'selected' : ''}>Fail</option>
+                <option value="WAIT" ${a.status === 'WAIT' ? 'selected' : ''}>Wait</option>
+              </select>
+              <button class="btn btn-secondary btn-sm" onclick="saveDraft(${a.id})">Save draft</button>
+              <button class="btn btn-primary btn-sm" onclick="release(${a.id})" ${a.status ? '' : 'disabled'}>Release</button>
+            </div>`}</td>
+        </tr>`).join('');
+    }
+
+    async function run(action, okMessage) {
+      try { await action(); showToast(okMessage, 'success'); await refresh(); }
+      catch (err) { showToast(err.message); } // E03 seat limit, E06 before decision deadline, etc.
+    }
+    const saveDraft = (id) => run(() => API.post(`/api/admin/applications/${id}/decision`, { status: document.getElementById('res-' + id).value }), 'Draft saved.');
+    const release = (id) => run(() => API.post(`/api/admin/applications/${id}/release`), 'Result released and email recorded.');
+    const promote = (placeId) => run(() => API.post(`/api/admin/programme-places/${placeId}/promote`), 'One Wait application is now Success (S05 Place Reallocated).');
+    const savePlace = (placeId) => run(() => API.post(`/api/admin/programme-places/${placeId}`, {
+      capacity: parseInt(document.getElementById('cap-' + placeId).value),
+      deadline: document.getElementById('dl-' + placeId).value
+    }).then(updated => { const i = places.findIndex(p => p.id === placeId); places[i] = updated; }), 'Programme level saved.');
+
+    init().catch(err => showToast(err.message));
+  </script>
+</body>
+</html>

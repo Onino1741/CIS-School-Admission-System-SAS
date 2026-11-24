@@ -21,6 +21,13 @@ public interface ProgrammePlaceRepository extends JpaRepository<ProgrammePlace, 
     @Query("""
             select p from ProgrammePlace p
             join fetch p.programme
+            order by p.programme.id, p.id
+            """)
+    List<ProgrammePlace> findAllWithProgramme();
+
+    @Query("""
+            select p from ProgrammePlace p
+            join fetch p.programme
             where p.id = :id
             """)
     Optional<ProgrammePlace> findByIdWithProgramme(@Param("id") Long id);
