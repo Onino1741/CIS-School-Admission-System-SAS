@@ -9,7 +9,9 @@
   <header class="header"></header>
   <div class="auth-container">
     <div class="card" id="login-card">
-      <h2 class="card-title" style="text-align: center; margin-bottom: 24px;">Member Login</h2>
+      <div style="text-align:center; font-size:40px;">&#128273;</div>
+      <h2 class="card-title" style="text-align: center; margin-bottom: 6px; font-size: 24px;">Member Login</h2>
+      <p style="text-align:center; color: var(--muted); font-size: 14px; margin-bottom: 24px;">Sign in to apply or check your admission result.</p>
       <form id="login-form">
         <div class="form-group">
           <label>Email</label>
@@ -43,7 +45,7 @@
         document.getElementById('login-card').innerHTML = `
           <div class="error-state">
             <h3>Login Failed</h3>
-            <p>${err.message}</p>
+            <p>${esc(err.message)}</p>
             <a href="login.html" class="btn btn-secondary" style="margin-top:16px;">Try Again</a>
           </div>
         `;

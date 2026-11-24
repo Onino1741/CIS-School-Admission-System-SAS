@@ -25,7 +25,7 @@ $l = Call POST "/api/auth/login" @{ email = "admin@cis.edu.hk"; password = "Admi
 $pl = Call GET "/api/programmes/places" $null $null
 "places -> $($pl.code) count=$($pl.body.Count)"
 $closedId = ($pl.body | Where-Object { $_.programmeCode -eq 'DSE' -and $_.level -eq 'S2' }).id
-$s1 = ($pl.body | Where-Object { $_.programmeCode -eq 'DSE' -and $_.level -eq 'S1' }).id
+$code = if ($env:SAS_CODE) { $env:SAS_CODE } else { "DSE" }; $lvl = if ($env:SAS_LEVEL) { $env:SAS_LEVEL } else { "S1" }; $orig = $pl.body | Where-Object { $_.programmeCode -eq $code -and $_.level -eq $lvl }; $s1 = $orig.id
 "DSE S1=$s1 DSE S2(closed)=$closedId"
 $a = Call POST "/api/applications" @{ programmePlaceId = $closedId } $u[0][1]; "apply closed -> $($a.code) $($a.body.error)"
 $ids = @()
@@ -45,9 +45,10 @@ $x = Call POST "/api/applications/$($ids[0])/accept" $null $u[0][1]; "accept 0 -
 $x = Call POST "/api/applications/$($ids[1])/reject" $null $u[1][1]; "reject 1 -> $($x.code) $($x.body.offerStatus)"
 $x = Call POST "/api/admin/programme-places/$s1/promote" $null $adm; "promote -> $($x.code) $($x.body | ConvertTo-Json -Compress)"
 $mine = Call GET "/api/applications/mine" $null $u[2][1]; "wait member now -> status=$($mine.body[0].status) offer=$($mine.body[0].offerStatus)"
-$null = Call POST "/api/admin/programme-places/$s1" @{ deadline = "2026-12-31"; capacity = 2 } $adm
+$null = Call POST "/api/admin/programme-places/$s1" @{ deadline = $orig.deadline; capacity = $orig.capacity } $adm
 "reset deadline done"
 foreach ($pg in "index","school-info","login","register","dashboard","apply","offer","admin") { $r = Invoke-WebRequest "$base/$pg.html" -UseBasicParsing; "$pg.html -> $($r.StatusCode)" }
+
 
 
 

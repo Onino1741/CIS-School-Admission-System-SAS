@@ -57,12 +57,19 @@
       const btn = document.getElementById('submit-btn');
       btn.disabled = true; // prevent repeated submission
       try {
-        await API.post('/api/applications', { programmePlaceId: parseInt(document.getElementById('programme').value) });
-        // P14 Application Submitted
+        const saved = await API.post('/api/applications', { programmePlaceId: parseInt(document.getElementById('programme').value) });
+        // P14 Application Submitted: read-only receipt
         document.getElementById('apply-card').innerHTML = `
           <div class="empty-state">
             <div class="icon-large">✉</div>
             <h3>Application Submitted</h3>
+            <table class="styled" style="margin: 14px 0; text-align: left;">
+              <tr><th>Reference</th><td>#${saved.id}</td></tr>
+              <tr><th>Programme</th><td>${esc(saved.programmeCode)} (${esc(saved.programmeName)})</td></tr>
+              <tr><th>Level</th><td>${esc(saved.level)}</td></tr>
+              <tr><th>Submitted</th><td>${new Date(saved.submittedAt).toLocaleString()}</td></tr>
+              <tr><th>Email</th><td>${esc(saved.studentEmail.replace(/^(.{2}).*(@.*)$/, '$1***$2'))}</td></tr>
+            </table>
             <p>An acknowledgement email will be sent to your registered email.</p>
             <a href="dashboard.html" class="btn btn-primary" style="margin-top:16px;">Go to Member Home</a>
           </div>

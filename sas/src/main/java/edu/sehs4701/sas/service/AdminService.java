@@ -191,10 +191,12 @@ public class AdminService {
     }
 
     private AuditAction actionFor(ApplicationStatus status) {
-        return switch (status) {
-            case SUCCESS -> AuditAction.APPROVE;
-            case FAIL -> AuditAction.REJECT;
-            case WAIT -> AuditAction.WAIT;
-        };
+        if (status == ApplicationStatus.SUCCESS) {
+            return AuditAction.APPROVE;
+        }
+        if (status == ApplicationStatus.FAIL) {
+            return AuditAction.REJECT;
+        }
+        return AuditAction.WAIT;
     }
 }

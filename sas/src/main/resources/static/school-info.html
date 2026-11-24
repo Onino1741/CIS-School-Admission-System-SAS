@@ -1,110 +1,120 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CIS - School Information</title>
   <link rel="stylesheet" href="css/style.css">
-  <style>
-    .tabs { display: flex; border-bottom: 2px solid var(--border); margin-bottom: 24px; overflow-x: auto; }
-    .tab { padding: 12px 20px; cursor: pointer; border: none; background: none; font-weight: 500; color: var(--muted); border-bottom: 3px solid transparent; margin-bottom: -2px; white-space: nowrap; }
-    .tab.active { color: var(--navy); border-bottom-color: var(--navy); }
-    .tab-content { display: none; }
-    .tab-content.active { display: block; }
-  </style>
 </head>
 <body>
   <header class="header"></header>
   <div class="container">
-    <h2 style="color: var(--navy); margin-bottom: 20px;">School & Programme Information</h2>
-    
+    <h2 style="font-size: 30px; margin-bottom: 6px;">School &amp; Programme Information</h2>
+    <p style="color: var(--muted); margin-bottom: 22px;">Everything you need to know before you apply. No login is required.</p>
+
     <div class="tabs">
-      <button class="tab active" data-target="p02">Background</button>
-      <button class="tab" data-target="p03">Facilities</button>
-      <button class="tab" data-target="p04">Programme</button>
-      <button class="tab" data-target="p05">Course Description</button>
-      <button class="tab" data-target="p06">Admission</button>
+      <button class="tab active" data-target="p02">&#127979; Background</button>
+      <button class="tab" data-target="p03">&#128300; Facilities</button>
+      <button class="tab" data-target="p04">&#127891; Programme</button>
+      <button class="tab" data-target="p05">&#128214; Course Description</button>
+      <button class="tab" data-target="p06">&#128221; Admission</button>
     </div>
 
-    <div id="p02" class="card tab-content active">
-      <h3 class="card-title">About CIS</h3>
-      <p>CIS is an international school in Hong Kong providing DSE and IB programmes. Our dedicated faculty and modern campus foster academic excellence.</p>
-      <div class="grid-2" style="margin-top: 20px;">
-        <div><strong>Location:</strong> 88 Education Road, Kowloon</div>
-        <div><strong>Faculty:</strong> 80+ experienced teachers</div>
+    <!-- P02 School Background, Location Map and Academic Teachers -->
+    <div id="p02" class="tab-content active">
+      <div class="card">
+        <h3 class="card-title">About CIS</h3>
+        <p>Christian International School (CIS) is an international school in Hong Kong providing DSE and IB programmes from S1 to S6. Our dedicated faculty and modern campus foster academic excellence and Christian values.</p>
+        <div class="grid-2" style="margin-top: 20px;">
+          <div><strong>&#128205; Location:</strong> 88 Education Road, Kowloon, Hong Kong</div>
+          <div><strong>&#128101; Faculty:</strong> 80+ experienced teachers</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <h3 class="card-title">Location Map</h3>
+          <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Christian+International+School+Hong+Kong">Open in Google Maps</a>
+        </div>
+        <iframe class="map-frame" title="CIS location map" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
+                src="https://www.google.com/maps?q=Christian+International+School,+Hong+Kong&amp;output=embed"></iframe>
+        <p style="margin-top: 10px; font-size: 13px; color: var(--muted);">Nearest MTR: Kowloon Tong. School bus service is available. The map needs an internet connection.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom: 16px;">Academic Teachers</h3>
+        <div class="grid-4">
+          <div class="teacher"><img class="avatar-img" src="img/teacher-1.svg" alt="Dr. Chan Lok"><h4>Dr. Chan Lok</h4><p>Principal</p></div>
+          <div class="teacher"><img class="avatar-img" src="img/teacher-2.svg" alt="Ms. Wong Mei"><h4>Ms. Wong Mei</h4><p>Head of DSE Programme</p></div>
+          <div class="teacher"><img class="avatar-img" src="img/teacher-3.svg" alt="Mr. James Tam"><h4>Mr. James Tam</h4><p>Head of IB Programme</p></div>
+          <div class="teacher"><img class="avatar-img" src="img/teacher-4.svg" alt="Ms. Lee Sze"><h4>Ms. Lee Sze</h4><p>Head of Science</p></div>
+        </div>
+        <p style="margin-top: 12px; font-size: 13px; color: var(--muted);">Names are illustrative project content.</p>
       </div>
     </div>
 
+    <!-- P03 Facilities -->
     <div id="p03" class="card tab-content">
-      <h3 class="card-title">Facilities & Laboratories</h3>
-      <ul style="margin-left: 20px; line-height: 2;">
-        <li>Science Laboratories (Physics, Chemistry, Biology)</li>
-        <li>Computer & Innovation Hub</li>
-        <li>Library & Study Zones</li>
-        <li>Sports Complex & Pool</li>
+      <h3 class="card-title" style="margin-bottom: 16px;">Facilities &amp; Laboratories</h3>
+      <ul class="info-list">
+        <li>&#129514; Science Laboratories (Physics, Chemistry, Biology)</li>
+        <li>&#128187; Computer &amp; Innovation Hub</li>
+        <li>&#128218; Library &amp; Study Zones</li>
+        <li>&#127946; Sports Complex &amp; Pool</li>
       </ul>
     </div>
 
+    <!-- P04 Programme -->
     <div id="p04" class="card tab-content">
-      <h3 class="card-title">Programmes Offered</h3>
+      <h3 class="card-title" style="margin-bottom: 16px;">Programmes Offered</h3>
       <div class="grid-2">
-        <div>
-          <h4>DSE Programme</h4>
+        <div class="feature">
+          <div class="ico">&#127464;&#127475;</div>
+          <h3>DSE Programme</h3>
           <p>Hong Kong Diploma of Secondary Education, preparing students for local and overseas universities.</p>
         </div>
-        <div>
-          <h4>IB Programme</h4>
+        <div class="feature">
+          <div class="ico">&#127757;</div>
+          <h3>IB Programme</h3>
           <p>International Baccalaureate Diploma Programme, focusing on holistic development.</p>
         </div>
       </div>
     </div>
 
+    <!-- P05 Course Description -->
     <div id="p05" class="card tab-content">
-      <h3 class="card-title">Course Description</h3>
-      <table style="width: 100%; border-collapse: collapse; margin-top: 10px;">
-        <tr style="background: var(--bg); text-align: left;">
-          <th style="padding: 10px; border: 1px solid var(--border);">Level</th>
-          <th style="padding: 10px; border: 1px solid var(--border);">Core Subjects</th>
-        </tr>
-        <tr>
-          <td style="padding: 10px; border: 1px solid var(--border);">S1-S3</td>
-          <td style="padding: 10px; border: 1px solid var(--border);">Chinese, English, Math, Science, Humanities</td>
-        </tr>
-        <tr>
-          <td style="padding: 10px; border: 1px solid var(--border);">S4-S6</td>
-          <td style="padding: 10px; border: 1px solid var(--border);">Electives (Physics, Chem, Bio, Econ, etc.)</td>
-        </tr>
+      <h3 class="card-title" style="margin-bottom: 16px;">Course Description</h3>
+      <table class="styled">
+        <thead><tr><th>Level</th><th>Core Subjects</th></tr></thead>
+        <tbody>
+          <tr><td><span class="chip">S1 - S3</span></td><td>Chinese, English, Math, Science, Humanities</td></tr>
+          <tr><td><span class="chip">S4 - S6</span></td><td>Electives (Physics, Chem, Bio, Econ, etc.)</td></tr>
+        </tbody>
       </table>
     </div>
 
+    <!-- P06 Admission -->
     <div id="p06" class="card tab-content">
-      <h3 class="card-title">Admission Requirements & Seats</h3>
-      <p style="margin-bottom: 16px;">Entry requires completion of previous level and an interview.</p>
-      <table style="width: 100%; border-collapse: collapse;">
-        <thead><tr style="background: var(--bg); text-align: left;">
-          <th style="padding: 10px; border: 1px solid var(--border);">Programme</th>
-          <th style="padding: 10px; border: 1px solid var(--border);">Level</th>
-          <th style="padding: 10px; border: 1px solid var(--border);">Max Seats</th>
-          <th style="padding: 10px; border: 1px solid var(--border);">Application Deadline</th>
-        </tr></thead>
-        <tbody id="seat-body"><tr><td colspan="4" style="padding:10px;">Loading...</td></tr></tbody>
+      <h3 class="card-title">Admission Requirements &amp; Seats</h3>
+      <p style="margin-bottom: 16px;">Entry requires completion of the previous level and an interview.</p>
+      <table class="styled">
+        <thead><tr><th>Programme</th><th>Level</th><th>Max Seats</th><th>Application Deadline</th></tr></thead>
+        <tbody id="seat-body"><tr><td colspan="4">Loading...</td></tr></tbody>
       </table>
+      <div style="margin-top: 20px; text-align: right;">
+        <a href="apply.html" class="btn btn-primary">Apply now</a>
+      </div>
     </div>
   </div>
   <script src="js/app.js"></script>
   <script>
     initHeader('info');
-    const cell = 'padding: 10px; border: 1px solid var(--border);';
     API.get('/api/programmes/places').then(places => {
+      const today = new Date().toISOString().slice(0, 10);
       document.getElementById('seat-body').innerHTML = places.map(p =>
-        `<tr><td style="${cell}">${esc(p.programmeCode)}</td><td style="${cell}">${esc(p.level)}</td><td style="${cell}">${p.capacity}</td><td style="${cell}">${esc(p.deadline)}</td></tr>`
+        `<tr><td><strong>${esc(p.programmeCode)}</strong></td><td>${esc(p.level)}</td><td>${p.capacity}</td><td>${esc(p.deadline)} ${today > p.deadline ? '<span class="badge badge-pending">Closed</span>' : '<span class="badge badge-success">Open</span>'}</td></tr>`
       ).join('');
     }).catch(() => {
-      document.getElementById('seat-body').innerHTML = `<tr><td colspan="4" style="${cell}">Not published</td></tr>`;
+      document.getElementById('seat-body').innerHTML = '<tr><td colspan="4">Not published</td></tr>';
     });
-    if (location.hash) {
-      const t = document.querySelector(`.tab[data-target="${location.hash.slice(1)}"]`);
-      if (t) setTimeout(() => t.click(), 0);
-    }
     document.querySelectorAll('.tab').forEach(tab => {
       tab.onclick = () => {
         document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
@@ -113,6 +123,11 @@
         document.getElementById(tab.dataset.target).classList.add('active');
       };
     });
+    if (location.hash) {
+      const t = document.querySelector(`.tab[data-target="${location.hash.slice(1)}"]`);
+      if (t) t.click();
+    }
   </script>
 </body>
 </html>
+

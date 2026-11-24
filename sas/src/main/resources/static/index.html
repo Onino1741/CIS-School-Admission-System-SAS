@@ -2,22 +2,62 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CIS - Home</title>
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <header class="header"></header>
-  <div class="container" style="text-align: center; margin-top: 100px;">
-    <h1 style="color: var(--navy); font-size: 36px; margin-bottom: 16px;">Welcome to Christian International School</h1>
-    <p style="color: var(--muted); font-size: 18px; margin-bottom: 32px; max-width: 600px; margin-left: auto; margin-right: auto;">
-      Providing high-quality secondary education from S1 to S6.
-    </p>
-    <div style="display: flex; gap: 16px; justify-content: center;">
-      <a href="school-info.html" class="btn btn-secondary">Learn More</a>
-      <a href="school-info.html#p06" class="btn btn-primary">Apply Now</a>
+
+  <!-- P01 Home -->
+  <section class="hero">
+    <span class="eyebrow">Admissions open for S1 - S6</span>
+    <h1>Welcome to Christian International School</h1>
+    <p>Providing high-quality secondary education from S1 to S6 through the DSE and IB programmes.</p>
+    <div class="hero-actions">
+      <a href="school-info.html" class="btn btn-secondary btn-lg">Learn More</a>
+      <a href="school-info.html#p06" class="btn btn-gold btn-lg">Apply Now</a>
     </div>
+  </section>
+
+  <div class="stats">
+    <div class="stat"><strong>S1 - S6</strong><span>Secondary levels</span></div>
+    <div class="stat"><strong>2</strong><span>Programmes: DSE and IB</span></div>
+    <div class="stat"><strong id="stat-places">12</strong><span>Programme levels open</span></div>
+    <div class="stat"><strong>7 days</strong><span>To reply to an offer</span></div>
   </div>
+
+  <section class="section">
+    <h2 class="section-title">Why families choose CIS</h2>
+    <p class="section-sub">A caring Christian community with a clear path to university.</p>
+    <div class="grid-3">
+      <div class="feature"><div class="ico">&#127891;</div><h3>Two proven pathways</h3><p>Follow the Hong Kong DSE or the International Baccalaureate Diploma Programme.</p></div>
+      <div class="feature"><div class="ico">&#128300;</div><h3>Modern facilities</h3><p>Science laboratories, innovation hub, library and sports complex on one campus.</p></div>
+      <div class="feature"><div class="ico">&#128105;&#8205;&#127979;</div><h3>Dedicated teachers</h3><p>Experienced academic staff who know every student by name.</p></div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2 class="section-title">How to apply online</h2>
+    <p class="section-sub">Four simple steps, all on this website.</p>
+    <div class="grid-4">
+      <div class="step"><div class="num">1</div><h4>Register</h4><p>Create a member account and verify your email with a 6-digit code.</p></div>
+      <div class="step"><div class="num">2</div><h4>Apply</h4><p>Choose a programme and level before the deadline and submit.</p></div>
+      <div class="step"><div class="num">3</div><h4>Get the result</h4><p>After the deadline the school releases Success, Wait or Fail.</p></div>
+      <div class="step"><div class="num">4</div><h4>Reply to the offer</h4><p>Accept or reject within 7 days to confirm or release your seat.</p></div>
+    </div>
+  </section>
+
+  <section class="cta">
+    <h2>Ready to join CIS?</h2>
+    <p>Create your member account today and apply before the programme deadline.</p>
+    <a href="register.html" class="btn btn-gold btn-lg">Register now</a>
+  </section>
+
   <script src="js/app.js"></script>
-  <script>initHeader('home');</script>
+  <script>
+    initHeader('home');
+    API.get('/api/programmes/places').then(p => { document.getElementById('stat-places').textContent = p.length; }).catch(() => {});
+  </script>
 </body>
 </html>

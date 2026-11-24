@@ -35,8 +35,7 @@
       // P15-C01
       title.textContent = 'Accept Offer?';
       desc.textContent = 'You are about to confirm your acceptance of the place. This action cannot be undone.';
-      btn.className = 'btn btn-primary';
-      btn.style.background = 'var(--success)';
+      btn.className = 'btn btn-success';
       btn.textContent = 'Accept Offer';
     } else {
       // P15-C02
@@ -49,7 +48,18 @@
     btn.onclick = async () => {
       try {
         await API.post(`/api/applications/${appId}/${action}`);
-        window.location.href = 'dashboard.html';
+        const accepted = action === 'accept';
+        // S03 Offer Accepted (Seat Confirmed) or S04 Offer Rejected
+        document.getElementById('offer-card').innerHTML = `
+          <div class="empty-state">
+            <div class="icon-large">${accepted ? '&#127881;' : '&#128221;'}</div>
+            <h3>${accepted ? 'Offer Accepted: Seat Confirmed' : 'Offer Rejected'}</h3>
+            <p>${accepted ? 'Your seat is confirmed. Welcome to CIS!' : 'Your place has been released to other applicants.'}</p>
+            <div style="display:flex; gap:12px; justify-content:center; margin-top:18px;">
+              <a href="dashboard.html" class="btn btn-secondary">Details</a>
+              <a href="dashboard.html" class="btn btn-primary">Applications</a>
+            </div>
+          </div>`;
       } catch (err) {
         showToast(err.message);
       }

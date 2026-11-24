@@ -16,13 +16,14 @@ function showToast(msg, type = 'error') {
   let toast = document.getElementById('toast');
   if (!toast) {
     toast = document.createElement('div'); toast.id = 'toast';
-    toast.style = `position:fixed; top:20px; left:50%; transform:translateX(-50%); padding:12px 24px; border-radius:6px; color:#fff; font-weight:500; z-index:1000; transition:opacity 0.3s; opacity:0;`;
+    toast.style.opacity = '0';
     document.body.appendChild(toast);
   }
-  toast.style.background = type === 'error' ? 'var(--danger)' : 'var(--success)';
-  toast.textContent = msg;
+  toast.style.background = type === 'error' ? 'linear-gradient(135deg,#f87171,#dc2626)' : 'linear-gradient(135deg,#34d399,#059669)';
+  toast.textContent = (type === 'error' ? '\u26A0 ' : '\u2713 ') + msg;
   toast.style.opacity = '1';
-  setTimeout(() => toast.style.opacity = '0', 3000);
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.style.opacity = '0', 3500);
 }
 
 function esc(value) {
@@ -56,9 +57,15 @@ async function initHeader(activePage) {
   }
   
   header.innerHTML = `
-    <div class="logo"><span>CIS</span> Christian International School</div>
+    <a href="index.html" class="logo" style="color:#fff;text-decoration:none;"><span>CIS</span> Christian International School</a>
     <div class="nav-links">${navHtml}</div>
   `;
+  if (!document.querySelector('.site-footer')) {
+    const footer = document.createElement('footer');
+    footer.className = 'site-footer';
+    footer.innerHTML = '<strong>Christian International School</strong> &middot; 88 Education Road, Kowloon, Hong Kong<br>School Admission System &middot; SEHS4701 Group Project';
+    document.body.appendChild(footer);
+  }
 }
 
 async function logout() {

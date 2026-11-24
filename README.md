@@ -1,652 +1,136 @@
-# SEHS4701 Group Project — CIS School Admission System (SAS)
+# SEHS4701 Group Project: CIS School Admission System (SAS)
 
-Course: SEHS4701 Advanced Information Systems Development, 2026–27 Semester One  
+Course: SEHS4701 Advanced Information Systems Development, 2026-27 Semester One  
 Client scenario: Christian International School (CIS), Hong Kong  
-System: School Admission System (SAS)  
-Deadline: 29 November 2026, 23:59 (Week 12). Late work is not accepted.
+Deadline: 29 November 2026, 23:59. Late work is not accepted.
 
-This repository is the single place for source code, database scripts, and the working draft of the functional specification. The group leader submits the final PDF and zip on Blackboard.
+SAS lets visitors read school information, register with e-mail verification, apply for a programme level, and check the result online. The administrator decides applications after the deadline, releases the results and reallocates seats. The system sends acknowledgement, result, reminder and status-change e-mails.
+
+The functional specification (PDF, at most 30 pages) describes the same system: requirements, business rules BR-01 to BR-20, UI design (screens P01-P18, E01-E06, S01-S05), database design, workflow and test cases.
 
 ---
 
-## 1. What we are building
+## 1. Technology
 
-A Spring Boot web application with a MySQL database. Members register, verify email with a 6-digit code, read school information, apply for a programme, and check the result. An administrator decides each application after the deadline. The system sends acknowledgement and result emails.
-
-Required functions:
-
-1. CIS Membership Registration
-2. School and Facility Description (at least 5 pages)
-3. School Admission Application
-4. Online Enquiry for Admission Result
-5. Admission Email Acknowledgement
-
-Stack. Use the same tools as the SEHS4701 tutorials. Thymeleaf is a Spring Boot library added at https://start.spring.io/. It is not a separate program. Pages use our own CSS file, as in the eShop tutorial.
-
-- Java 21 (OpenJDK, Tutorial 4)
-- Eclipse
-- Maven
-- Spring Boot
-- Spring Web
-- Thymeleaf (Tutorial 7b)
-- Spring Data JPA
-- MySQL Driver
-- MySQL 8
-- Spring Mail, added the same way as the MySQL Driver, because the project must send email
-
-A newer JDK or MySQL already on a computer can stay. Set the Java release to 21, and write SQL that MySQL 8 accepts.
+| Part | Technology |
+| --- | --- |
+| Back end | Java 21, Spring Boot 3.4.5 (Spring Web, Spring Data JPA, Validation, Spring Mail), Maven |
+| Database | MySQL 8, database name `cis_sas` |
+| Front end | Static HTML, CSS and JavaScript in `sas/src/main/resources/static`. Pages call the REST API with `fetch()`. No Thymeleaf is used. |
+| Security | Session login (`HttpSession`), BCrypt password hash, role check for `ADMIN` |
+| Tests | JUnit 5 and MockMvc (`mvn test`), PowerShell smoke test `sas/scripts/e2e-smoke.ps1` |
 
 ---
 
 ## 2. Repository layout
 
 ```text
-sas/
-├── README.md
-├── docs/                  # spec drafts, wireframes, diagrams (not the final 30-page PDF)
-│   ├── business-rules/
-│   ├── ui/
-│   ├── database/
-│   ├── workflow/
-│   └── uat/
-├── src/                   # Spring Boot project
-└── db/
-    ├── schema.sql
-    └── seed.sql
+.
+|-- README.md
+|-- schema.sql                   Database schema (same content as sas/db/schema.sql)
+|-- seed.sql                     Programmes and S1-S6 seats and deadlines
+`-- sas/
+    |-- pom.xml
+    |-- db/schema.sql, seed.sql
+    |-- scripts/e2e-smoke.ps1    API smoke test of the full journey
+    `-- src/
+        |-- main/java/edu/sehs4701/sas/
+        |   |-- config/          DataSeeder (programmes, administrator)
+        |   |-- domain/          JPA entities and enums
+        |   |-- repo/            Spring Data repositories
+        |   |-- service/         Business rules, MailService, OfferMaintenanceJob
+        |   `-- web/             REST controllers and DTOs
+        |-- main/resources/
+        |   |-- application.yml
+        |   |-- application-local.yml.example
+        |   `-- static/          Front end (HTML, css/, js/, img/)
+        `-- test/java/...        BusinessRuleTests
 ```
-
-The marked specification is a PDF of at most 30 pages. Keep drafts in `docs/`. The leader assembles the final PDF outside the page-count drafts.
 
 ---
 
-## 3. Roles
+## 3. Run the system
 
-| Person | Work | Owns |
+1. Install JDK 21 or newer, Maven (or use Eclipse / the Maven wrapper of your IDE) and MySQL 8.
+2. Create the database. Run `schema.sql`, then `seed.sql` in MySQL Workbench or the `mysql` client. Only the tables are required; the application also creates the programmes and the administrator when it starts.
+3. Copy `sas/src/main/resources/application-local.yml.example` to `application-local.yml` in the same folder. Put your MySQL password in it. This file is ignored by Git and must never be committed.
+4. Start the application:
+   - Eclipse: File, Import, Maven, Existing Maven Projects, choose the `sas` folder. Right-click `SasApplication.java`, Run As, Spring Boot App (or Java Application).
+   - Command line: `cd sas` then `mvn spring-boot:run`.
+5. Open http://localhost:8080
+
+Accounts:
+
+| Role | Login | Password |
 | --- | --- | --- |
-| Backend (1; the leader. Another person may join) | Code | Login, email OTP, acknowledgement and result emails, application status, seat limit |
-| Frontend (1–2) | Code | Member pages, admin pages, and the 5 school pages, using the agreed screens |
-| Background and rules (2) | Specification | Client background, requirement analysis, group assumptions, Business Rules table |
-| UI (2) | Specification | Screen IDs, wireframes or mockups, English copy for the 5 school pages |
-| Database and workflow (2) | Specification | ERD, data dictionary, `schema.sql`, `seed.sql`, four workflow diagrams |
-| Test and edit (2) | Specification | UAT, traceability table, English edit, 30-page limit |
-| Whole group (6) | Specification | Read the full functional specification again before it is submitted |
+| Administrator (created by `DataSeeder`) | `admin@cis.edu.hk` | `Admin#12345` |
+| Member | Register on the Register page | your own (8 characters or more) |
 
-Backend uses the tutorial Spring Boot layers: controller, service, repository, and domain. Rules about application status, seats, and email are implemented in this part.
-
-Frontend uses Spring Boot, Thymeleaf, HTML, and CSS. The pages follow the business rules and the numbered screens.
-
-Background and rules covers the five required functions and the full Business Rules table, including the assumptions in section 7. Every rule has an ID.
-
-UI lists every screen and numbers it before the pages are built. Wireframes or mockups include success, failure, a wrong verification code, seats full, reject, and reassignment. This part also writes the English copy for the five school pages.
-
-Database and workflow draws the ERD and data dictionary, and writes `schema.sql` and `seed.sql`. The seed data includes programmes and the S1–S6 seats and deadlines. The administrator account is created by the Spring Boot startup seeder (`DataSeeder`), not by public registration. The four workflows are registration, application submission, the administrator decision, and reassignment after a reject. Backend codes against these tables.
-
-Test and edit writes the UAT. Each important rule has preconditions, steps, and an expected result, for both success and failure. This part edits the English, keeps the specification within 30 pages, and adds one traceability page linking each function, rule ID, screen ID, database table, and test ID.
-
-One person may take more than one row. The programmers implement the files in `docs/` and `db/`.
+E-mail: no mail server is required. Every e-mail is stored in the table `email_log`, and its text (including the 6-digit code) is printed in the application console. To send real mail, set `spring.mail.*` in `application-local.yml`.
 
 ---
 
-## 4. Branch rules
+## 4. How to demonstrate the main flow
 
-`main` is always runnable. Nobody commits directly to `main`.
+1. Open School Info (P02-P06): background with Google map and teachers, facilities, programmes, course description, seats and deadlines.
+2. Register, read the 6-digit code from the console or from `verification_codes`, verify, log in.
+3. Apply for a programme level (for example DSE S1) before its deadline. An acknowledgement e-mail is logged.
+4. Log in as the administrator. Open Seats, Deadlines and Reallocation and set the deadline of that level to a past date (so the "decide after deadline" rule can be shown today).
+5. In Application Review choose Success, Fail or Wait, Save draft, then Release.
+6. Log in as the member, Accept or Reject the offer (7-day reply period).
+7. After a Reject, the administrator reallocates one Wait application to Success.
 
-Branch names:
-
-- `feature/registration`
-- `feature/school-pages`
-- `feature/application`
-- `feature/admin-decision`
-- `feature/email`
-- `docs/business-rules`
-- `docs/wireframes`
-- `docs/database`
-- `docs/uat`
-- `fix/seat-count`
-
-Flow:
-
-1. Update `main`.
-2. Create a branch from `main`.
-3. Commit on that branch.
-4. Push the branch.
-5. Open a Pull Request into `main`.
-6. One other person reviews.
-7. The leader merges.
-
-Commit messages:
-
-```text
-feat: add email OTP on registration
-fix: block Success when seats are full
-docs: add S1-S6 seat rules
-db: add application status table
-test: add UAT for offer reject
-```
+Seed data: DSE S1 has 2 seats, other DSE levels 30, IB levels 20. DSE S2 has a deadline that has already passed, to show Application Closed (E05).
 
 ---
 
-## 5. Teammates: first time setup
-
-Install Git. People who write code also install JDK 21 and MySQL 8, or use the database the leader provides. Accept the GitHub invite, then:
-
-```powershell
-git clone https://github.com/Onino1741/sehs4701-sas.git
-cd sehs4701-sas
-git checkout main
-git pull
-git checkout -b docs/your-task
-```
-
-Replace `docs/your-task` with your branch name from section 4.
-
-Daily habit:
-
-```powershell
-git checkout main
-git pull
-git checkout your-branch
-git merge main
-```
-
-Do this before you start work, so your branch includes other people's merged work.
-
-Save and upload:
-
-```powershell
-git status
-git add path/to/your/files
-git commit -m "docs: describe what changed"
-git push -u origin your-branch
-```
-
-Then open GitHub → **Pull requests → New pull request**. Choose your branch into `main`. Write what you finished and which screens or rules it covers. Request the leader as reviewer.
-
-If `git push` is rejected, that same branch on GitHub already has commits that are not on your computer. Stay on your branch and run:
-
-```powershell
-git pull
-```
-
-Fix the conflicted files, then:
-
-```powershell
-git add .
-git commit -m "fix: merge the remote branch"
-git push
-```
-
----
-
-## 6. Marking
-
-Total: 100. The grade lines on the teacher's sheet are:
-
-| From | Grade |
-| --- | --- |
-| 90 | A+ |
-| 80 | A |
-| 75 | A- |
-| 70 | B+ |
-| 65 | B |
-| 61 | B- |
-| 57 | C+ |
-| 53 | C |
-| 49 | C- |
-| 45 | D+ |
-| 40 | D |
-| 0 | F |
-
-Each row is marked Well Completed, Good, Fair, Poor, or Missing.
-
-| Aspect | Criteria | Weight |
-| --- | --- | --- |
-| Problem Analysis | Project understanding | 5 |
-| Problem Analysis | Requirement analysis | 5 |
-| Problem Analysis | Reasonable assumptions | 5 |
-| Problem Analysis | Organization background | 5 |
-| Design and Implementation | Business Rules | 10 |
-| Design and Implementation | UI and Database Designs | 10 |
-| Design and Implementation | System / Work Flow | 15 |
-| Design and Implementation | Programming Skills | 15 |
-| Design and Implementation | Test Specification | 10 |
-| Specification Writing and Presentation | Content organization | 5 |
-| Specification Writing and Presentation | Clarity (tables, charts) | 5 |
-| Specification Writing and Presentation | Use of English | 5 |
-| Specification Writing and Presentation | Group Presentation | 5 |
-
-The heavy rows are System / Work Flow (15), Programming Skills (15), Business Rules (10), UI and Database Designs (10), and Test Specification (10). A rule that is only written in the specification, and is missing from the program and the tests, loses marks in more than one row.
-
-## 7. Group assumptions
-
-The complete business-rule table is written in `docs/business-rules/`. It covers every requirement in the brief, and each rule has an ID. The three rows below are group assumptions. The brief does not fix these. Each one still needs a business-rule entry, working code, and a test case.
+## 5. Group assumptions
 
 | # | Assumption |
 | --- | --- |
-| 1 | After an offer, the member has 7 days to accept or reject. One reminder email is sent before that deadline. No reply counts as a reject. |
-| 2 | One member can hold only one active application for the same programme and level (S1–S6). After that programme’s deadline, the member cannot change the application. |
-| 3 | The administrator account is created by the Spring Boot startup seeder (`DataSeeder`). It cannot be registered from the public registration page. |
+| A1 | After a Success offer the member has 7 days to accept or reject. One reminder e-mail is sent the day before. With no reply `offer_status` becomes `EXPIRED` and the seat is released. |
+| A2 | One member can hold only one application for the same programme level. Different levels or programmes are separate applications. |
+| A3 | The administrator account is created by `DataSeeder`. It cannot be registered on the public page. |
+
+Business rules: see chapter 3 of the specification. Rules about seats, deadlines and e-mails are enforced in the service layer, not only on the screen.
 
 ---
 
-# 繁體中文
-
-## 1. 我們在做什麼
-
-用 Spring Boot 做一個網頁系統，資料放在 MySQL。會員註冊後以 6 位驗證碼確認電郵，然後查看學校資料、遞交入學申請、查詢結果。管理員在截止日期後決定每份申請。系統要寄出確認信和結果信。
-
-五個必備功能：
-
-1. CIS 會員註冊
-2. 學校與設施介紹（最少 5 頁）
-3. 入學申請
-4. 入學結果網上查詢
-5. 入學電郵確認
-
-技術跟 SEHS4701 tutorial 同一套。Thymeleaf 是在 https://start.spring.io/ 勾選的 Spring Boot 函式庫，不是另外一套軟體。頁面用自己的 CSS 檔，跟 eShop tutorial 一樣。
-
-- Java 21（OpenJDK，Tutorial 4）
-- Eclipse
-- Maven
-- Spring Boot
-- Spring Web
-- Thymeleaf（Tutorial 7b）
-- Spring Data JPA
-- MySQL Driver
-- MySQL 8
-- Spring Mail：專案必須寄信，加入方式和 MySQL Driver 相同
-
-電腦裡已有較新版本的人不用重裝。Java 釋放版本設成 21，SQL 只寫 MySQL 8 看得懂的語法。
-
-## 2. 資料夾
+## 6. Tests
 
 ```text
-sas/
-├── README.md
-├── docs/                  # 規格草稿、線框、流程圖（不是最終 30 頁 PDF）
-│   ├── business-rules/
-│   ├── ui/
-│   ├── database/
-│   ├── workflow/
-│   └── uat/
-├── src/                   # Spring Boot 專案
-└── db/
-    ├── schema.sql
-    └── seed.sql
+cd sas
+mvn test
 ```
 
-評分用的規格是一份最多 30 頁的 PDF。草稿放 `docs/`。組長最後才合併成交卷 PDF。
+`BusinessRuleTests` covers duplicate e-mail, wrong and expired code, wrong password, no edit endpoint, acknowledgement e-mail, ownership of applications, offer reminder and expiry. Each test is rolled back, so the database keeps no test data.
 
-## 3. 角色
+`sas/scripts/e2e-smoke.ps1` runs the whole member and administrator journey against a running server (set the environment variable `SAS_LOG` to the console log file so the script can read the 6-digit codes).
 
-| 人 | 工作 | 負責 |
-| --- | --- | --- |
-| Backend（1 人，組長負責；想一起做的可以加入） | 程式 | 登入、電郵驗證碼、確認信和結果信、申請狀態、學位上限 |
-| Frontend（1–2 人） | 程式 | 照已定畫面做會員頁、管理員頁、5 頁學校介紹 |
-| 背景與規則（2 人） | 規格 | 客戶背景、需求分析、組內假設、Business Rules 表 |
-| UI（2 人） | 規格 | 畫面編號、wireframe／mockup、五頁學校介紹的英文文案 |
-| 資料庫與流程（2 人） | 規格 | ERD、資料字典、`schema.sql`、`seed.sql`、四張流程圖 |
-| 測試與統稿（2 人） | 規格 | UAT、對照表、英文校對、30 頁以內 |
-| 全組（6 人） | 規格 | 交卷前再檢視整份 functional specification |
-
-Backend 用課堂的 Spring Boot：controller、service、repository、domain。和申請狀態、學位、電郵有關的規則，由這裡做進系統。
-
-Frontend 用課堂的 Spring Boot、Thymeleaf、HTML 和 CSS。業務規則由規格組寫，頁面照著做。
-
-背景與規則要寫五個必備功能，以及完整 Business Rules（包括第 7 節的組內假設）。每條規則要有編號。
-
-UI 先列出全部畫面並編號，再畫 wireframe 或 mockup。要包括成功、失敗、驗證碼錯誤、學位已滿、拒絕和改派。五頁學校介紹的英文內容也由這裡寫。Frontend 按這些編號做網頁。
-
-資料庫與流程負責 ERD、資料字典、`schema.sql` 和 `seed.sql`。seed 要有課程，以及 S1–S6 的學位和截止日期。管理員帳號由 Spring Boot 啟動時的 seeder（`DataSeeder`）建立，不能經公開註冊頁註冊。四張流程是：註冊、遞交申請、管理員審批、拒絕後改派。Backend 按這些資料表寫程式。
-
-測試與統稿負責 UAT。每條重要規則都要有前置條件、操作步驟和預期結果，成功和失敗都要測。最後校對全份英文，把規格收在 30 頁以內，並做一頁對照：功能、規則編號、畫面編號、資料表、測試編號。
-
-一個人可以負責多於一個分類。寫程式的人照 `docs/` 和 `db/` 裡的規格實作。
-
-## 4. 分支規則
-
-`main` 必須隨時可以行。不要直接 commit 到 `main`。
-
-分支名稱：
-
-- `feature/registration`
-- `feature/school-pages`
-- `feature/application`
-- `feature/admin-decision`
-- `feature/email`
-- `docs/business-rules`
-- `docs/wireframes`
-- `docs/database`
-- `docs/uat`
-- `fix/seat-count`
-
-流程：
-
-1. 先更新 `main`。
-2. 從 `main` 開分支。
-3. 在自己的分支 commit。
-4. 推上 GitHub。
-5. 開 Pull Request 合併入 `main`。
-6. 另一個人 review。
-7. 組長按 merge。
-
-Commit 訊息例子：
-
-```text
-feat: add email OTP on registration
-fix: block Success when seats are full
-docs: add S1-S6 seat rules
-db: add application status table
-test: add UAT for offer reject
-```
-
-## 5. 組員：第一次使用
-
-先安裝 Git。寫程式的人再安裝 JDK 21 和 MySQL 8，或使用組長提供的資料庫。接受 GitHub 邀請後：
-
-```powershell
-git clone https://github.com/Onino1741/sehs4701-sas.git
-cd sehs4701-sas
-git checkout main
-git pull
-git checkout -b docs/your-task
-```
-
-把 `docs/your-task` 換成第 4 節你的分支名稱。
-
-每天開工前：
-
-```powershell
-git checkout main
-git pull
-git checkout your-branch
-git merge main
-```
-
-這樣你的分支會包含別人已經合併的內容。
-
-儲存並上傳：
-
-```powershell
-git status
-git add path/to/your/files
-git commit -m "docs: describe what changed"
-git push -u origin your-branch
-```
-
-之後到 GitHub → **Pull requests → New pull request**。Base 選 `main`，compare 選你的分支。寫明完成了什麼、對應哪個畫面或哪條規則，並請組長 review。
-
-如果 `git push` 被拒絕，代表 GitHub 上你的這條分支已經有你電腦沒有的 commit。留在自己的分支，執行：
-
-```powershell
-git pull
-```
-
-打開有衝突的檔案，改完後：
-
-```powershell
-git add .
-git commit -m "fix: merge the remote branch"
-git push
-```
-
-## 6. 評分表
-
-總分 100。老師表格上的等級線：
-
-| 由 | 等級 |
-| --- | --- |
-| 90 | A+ |
-| 80 | A |
-| 75 | A- |
-| 70 | B+ |
-| 65 | B |
-| 61 | B- |
-| 57 | C+ |
-| 53 | C |
-| 49 | C- |
-| 45 | D+ |
-| 40 | D |
-| 0 | F |
-
-每一項分為 Well Completed、Good、Fair、Poor、Missing。
-
-| 部分 | 項目 | 分數 |
-| --- | --- | --- |
-| Problem Analysis | Project understanding | 5 |
-| Problem Analysis | Requirement analysis | 5 |
-| Problem Analysis | Reasonable assumptions | 5 |
-| Problem Analysis | Organization background | 5 |
-| Design and Implementation | Business Rules | 10 |
-| Design and Implementation | UI and Database Designs | 10 |
-| Design and Implementation | System / Work Flow | 15 |
-| Design and Implementation | Programming Skills | 15 |
-| Design and Implementation | Test Specification | 10 |
-| Specification Writing and Presentation | Content organization | 5 |
-| Specification Writing and Presentation | Clarity（表、圖） | 5 |
-| Specification Writing and Presentation | Use of English | 5 |
-| Specification Writing and Presentation | Group Presentation | 5 |
-
-分數最重的是 System / Work Flow（15）、Programming Skills（15）、Business Rules（10）、UI and Database Designs（10）、Test Specification（10）。一條規則如果只寫在規格裡，程式和測試都沒有，會在多於一個項目失分。
-
-## 7. 組內假設
-
-完整 Business Rules 由規格組寫在 `docs/business-rules/`，要涵蓋題目全部要求，每條有編號。下面 3 條是題目沒有寫死、由本組決定的假設。每一條都要寫進規格、做成程式，並有測試。
-
-| # | 假設 |
-| --- | --- |
-| 1 | 取錄後 7 日內必須接受或拒絕。到期前寄一封提醒。沒有回覆當作拒絕。 |
-| 2 | 同一會員對同一課程、同一級別（S1–S6）只能有一份有效申請。截止日期後，會員不能再修改該申請。 |
-| 3 | 管理員帳號由 Spring Boot 啟動時的 seeder（`DataSeeder`）建立，不能經公開註冊頁註冊。 |
+The full test case list (32 cases with traceability to BR-01 to BR-20) is chapter 7 of the specification.
 
 ---
 
-# 简体中文
+## 7. Team workflow
 
-## 1. 我们在做什么
+`main` is always runnable. Create a branch for each task (for example `feature/admin-decision` or `docs/uat`), open a Pull Request into `main`, and ask one person to review before merging. Commit messages use a prefix: `feat:`, `fix:`, `docs:`, `db:`, `test:`.
 
-用 Spring Boot 做一个网页系统，数据放在 MySQL。会员注册后以 6 位验证码确认电邮，然后查看学校资料、递交入学申请、查询结果。管理员在截止日期后决定每份申请。系统要寄出确认信和结果信。
+Marking (100): Problem Analysis 20, Design and Implementation 60 (Business Rules 10, UI and Database 10, System / Work Flow 15, Programming 15, Test Specification 10), Specification Writing and Presentation 20. A is 80 or above, A+ is 90 or above.
 
-五个必备功能：
+Submission on Blackboard: the specification as PDF, the source code and database scripts as one zip, and every member's peer evaluation form.
 
-1. CIS 会员注册
-2. 学校与设施介绍（最少 5 页）
-3. 入学申请
-4. 入学结果网上查询
-5. 入学电邮确认
+---
 
-技术跟 SEHS4701 tutorial 同一套。Thymeleaf 是在 https://start.spring.io/ 勾选的 Spring Boot 函数库，不是另外一套软件。页面用自己的 CSS 文件，跟 eShop tutorial 一样。
+# 繁體中文簡介
 
-- Java 21（OpenJDK，Tutorial 4）
-- Eclipse
-- Maven
-- Spring Boot
-- Spring Web
-- Thymeleaf（Tutorial 7b）
-- Spring Data JPA
-- MySQL Driver
-- MySQL 8
-- Spring Mail：项目必须寄信，加入方式和 MySQL Driver 相同
+CIS 入學系統（SAS）：Spring Boot 後端 + MySQL，前端是 `sas/src/main/resources/static` 內的靜態 HTML / CSS / JavaScript，透過 REST API 取資料（不使用 Thymeleaf）。
 
-电脑里已有较新版本的人不用重装。Java 发布版本设成 21，SQL 只写 MySQL 8 看得懂的语法。
+快速開始：
 
-## 2. 文件夹
+1. 建立資料庫：執行 `schema.sql`、`seed.sql`。
+2. 複製 `application-local.yml.example` 為 `application-local.yml`，填入自己的 MySQL 密碼（不會上傳到 GitHub）。
+3. 在 Eclipse 以 Maven 專案匯入 `sas`，執行 `SasApplication`，或在 `sas` 資料夾執行 `mvn spring-boot:run`。
+4. 瀏覽 http://localhost:8080 ，管理員帳號 `admin@cis.edu.hk` / `Admin#12345`。
+5. 沒有郵件伺服器時，驗證碼會印在 Console，也會記錄在 `email_log` / `verification_codes`。
 
-```text
-sas/
-├── README.md
-├── docs/                  # 规格草稿、线框、流程图（不是最终 30 页 PDF）
-│   ├── business-rules/
-│   ├── ui/
-│   ├── database/
-│   ├── workflow/
-│   └── uat/
-├── src/                   # Spring Boot 项目
-└── db/
-    ├── schema.sql
-    └── seed.sql
-```
-
-评分用的规格是一份最多 30 页的 PDF。草稿放 `docs/`。组长最后才合并成交卷 PDF。
-
-## 3. 角色
-
-| 人 | 工作 | 负责 |
-| --- | --- | --- |
-| Backend（1 人，组长负责；想一起做的可以加入） | 程序 | 登录、电邮验证码、确认信和结果信、申请状态、学位上限 |
-| Frontend（1–2 人） | 程序 | 按照已定画面做会员页、管理员页、5 页学校介绍 |
-| 背景与规则（2 人） | 规格 | 客户背景、需求分析、组内假设、Business Rules 表 |
-| UI（2 人） | 规格 | 画面编号、wireframe／mockup、五页学校介绍的英文文案 |
-| 数据库与流程（2 人） | 规格 | ERD、数据字典、`schema.sql`、`seed.sql`、四张流程图 |
-| 测试与统稿（2 人） | 规格 | UAT、对照表、英文校对、30 页以内 |
-| 全组（6 人） | 规格 | 交卷前再检视整份 functional specification |
-
-Backend 用课堂的 Spring Boot：controller、service、repository、domain。和申请状态、学位、电邮有关的规则，由这里做进系统。
-
-Frontend 用课堂的 Spring Boot、Thymeleaf、HTML 和 CSS。业务规则由规格组写，页面照着做。
-
-背景与规则要写五个必备功能，以及完整 Business Rules（包括第 7 节的组内假设）。每条规则要有编号。
-
-UI 先列出全部画面并编号，再画 wireframe 或 mockup。要包括成功、失败、验证码错误、学位已满、拒绝和改派。五页学校介绍的英文内容也由这里写。Frontend 按这些编号做网页。
-
-数据库与流程负责 ERD、数据字典、`schema.sql` 和 `seed.sql`。seed 要有课程，以及 S1–S6 的学位和截止日期。管理员账号由 Spring Boot 启动时的 seeder（`DataSeeder`）建立，不能经公开注册页注册。四张流程是：注册、递交申请、管理员审批、拒绝后改派。Backend 按这些数据表写程序。
-
-测试与统稿负责 UAT。每条重要规则都要有前置条件、操作步骤和预期结果，成功和失败都要测。最后校对全份英文，把规格收在 30 页以内，并做一页对照：功能、规则编号、画面编号、数据表、测试编号。
-
-一个人可以负责多于一个分类。写程序的人照 `docs/` 和 `db/` 里的规格实现。
-
-## 4. 分支规则
-
-`main` 必须随时可以运行。不要直接 commit 到 `main`。
-
-分支名称：
-
-- `feature/registration`
-- `feature/school-pages`
-- `feature/application`
-- `feature/admin-decision`
-- `feature/email`
-- `docs/business-rules`
-- `docs/wireframes`
-- `docs/database`
-- `docs/uat`
-- `fix/seat-count`
-
-流程：
-
-1. 先更新 `main`。
-2. 从 `main` 开分支。
-3. 在自己的分支 commit。
-4. 推上 GitHub。
-5. 开 Pull Request 合并入 `main`。
-6. 另一个人 review。
-7. 组长按 merge。
-
-Commit 讯息例子：
-
-```text
-feat: add email OTP on registration
-fix: block Success when seats are full
-docs: add S1-S6 seat rules
-db: add application status table
-test: add UAT for offer reject
-```
-
-## 5. 组员：第一次使用
-
-先安装 Git。写程序的人再安装 JDK 21 和 MySQL 8，或使用组长提供的数据库。接受 GitHub 邀请后：
-
-```powershell
-git clone https://github.com/Onino1741/sehs4701-sas.git
-cd sehs4701-sas
-git checkout main
-git pull
-git checkout -b docs/your-task
-```
-
-把 `docs/your-task` 换成第 4 节你的分支名称。
-
-每天开工前：
-
-```powershell
-git checkout main
-git pull
-git checkout your-branch
-git merge main
-```
-
-这样你的分支会包含别人已经合并的内容。
-
-保存并上传：
-
-```powershell
-git status
-git add path/to/your/files
-git commit -m "docs: describe what changed"
-git push -u origin your-branch
-```
-
-之后到 GitHub → **Pull requests → New pull request**。Base 选 `main`，compare 选你的分支。写明完成了什么、对应哪个画面或哪条规则，并请组长 review。
-
-如果 `git push` 被拒绝，代表 GitHub 上你的这条分支已经有你电脑没有的 commit。留在自己的分支，执行：
-
-```powershell
-git pull
-```
-
-打开有冲突的文件，改完后：
-
-```powershell
-git add .
-git commit -m "fix: merge the remote branch"
-git push
-```
-
-## 6. 评分表
-
-总分 100。老师表格上的等级线：
-
-| 由 | 等级 |
-| --- | --- |
-| 90 | A+ |
-| 80 | A |
-| 75 | A- |
-| 70 | B+ |
-| 65 | B |
-| 61 | B- |
-| 57 | C+ |
-| 53 | C |
-| 49 | C- |
-| 45 | D+ |
-| 40 | D |
-| 0 | F |
-
-每一项分为 Well Completed、Good、Fair、Poor、Missing。
-
-| 部分 | 项目 | 分数 |
-| --- | --- | --- |
-| Problem Analysis | Project understanding | 5 |
-| Problem Analysis | Requirement analysis | 5 |
-| Problem Analysis | Reasonable assumptions | 5 |
-| Problem Analysis | Organization background | 5 |
-| Design and Implementation | Business Rules | 10 |
-| Design and Implementation | UI and Database Designs | 10 |
-| Design and Implementation | System / Work Flow | 15 |
-| Design and Implementation | Programming Skills | 15 |
-| Design and Implementation | Test Specification | 10 |
-| Specification Writing and Presentation | Content organization | 5 |
-| Specification Writing and Presentation | Clarity（表、图） | 5 |
-| Specification Writing and Presentation | Use of English | 5 |
-| Specification Writing and Presentation | Group Presentation | 5 |
-
-分数最重的是 System / Work Flow（15）、Programming Skills（15）、Business Rules（10）、UI and Database Designs（10）、Test Specification（10）。一条规则如果只写在规格里，程序和测试都没有，会在多于一个项目失分。
-
-## 7. 组内假设
-
-完整 Business Rules 由规格组写在 `docs/business-rules/`，要涵盖题目全部要求，每条有编号。下面 3 条是题目没有写死、由本组决定的假设。每一条都要写进规格、做成程序，并有测试。
-
-| # | 假设 |
-| --- | --- |
-| 1 | 录取后 7 日内必须接受或拒绝。到期前寄一封提醒。没有回复当作拒绝。 |
-| 2 | 同一会员对同一课程、同一级别（S1–S6）只能有一份有效申请。截止日期后，会员不能再修改该申请。 |
-| 3 | 管理员账号由 Spring Boot 启动时的 seeder（`DataSeeder`）建立，不能经公开注册页注册。 |
+測試：`cd sas` 後執行 `mvn test`；完整 32 個測試案例在功能規格第 7 章。
