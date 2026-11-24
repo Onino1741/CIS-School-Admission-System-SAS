@@ -32,7 +32,7 @@ Stack. Use the same tools as the SEHS4701 tutorials. The front end is static HTM
 - Spring Data JPA
 - MySQL Driver
 - MySQL 8
-- Spring Mail, added the same way as the MySQL Driver, because the project must send email
+- Spring Mail, added the same way as the MySQL Driver, because the project must send email (SMTP when a mail server is configured; every email is also stored in `email_log` and can be read on the Demo Mailbox page)
 - JUnit tests under `sas/src/test` (`mvn test`)
 
 A newer JDK or MySQL already on a computer can stay. Set the Java release to 21, and write SQL that MySQL 8 accepts.
@@ -90,7 +90,7 @@ Database and workflow draws the ERD and data dictionary, and writes `schema.sql`
 
 Test and edit writes the UAT. Each important rule has preconditions, steps, and an expected result, for both success and failure. This part edits the English, keeps the specification within 30 pages, and adds one traceability page linking each function, rule ID, screen ID, database table, and test ID.
 
-One person may take more than one row. The programmers implement the files in `docs/` and `db/`.
+One person may take more than one row. The programmers implement the tables in `db/` and the rules in the functional specification.
 
 ---
 
@@ -156,9 +156,9 @@ How to run the application (after clone):
    Or in a terminal: `cd sas` then `mvn spring-boot:run`.
 4. Open http://localhost:8080
 5. Administrator login (created by `DataSeeder`): `admin@cis.edu.hk` / `Admin#12345`
-6. Without a mail server, the 6-digit code is printed in the application console and stored in `email_log` / `verification_codes`.
+6. Email: the system tries SMTP first. On a computer without a mail server, open the **Mailbox** page (`mailbox.html`, link in the top menu and on the verification page) to read the 6-digit code and the acknowledgement / result emails. Every message is stored in `email_log`. To send real email, set `spring.mail.*` (for example a Gmail app password) in `application-local.yml`; set `app.demo-mailbox: false` to hide the Mailbox page.
 
-Tests: `cd sas` then `mvn test`. Optional full journey: `sas/scripts/e2e-smoke.ps1` against a running server.
+Tests: `cd sas` then `mvn test` (8 JUnit tests). The functional specification lists 33 test cases (TC-01 to TC-33). Optional full journey: `sas/scripts/e2e-smoke.ps1` against a running server.
 
 Daily habit:
 
@@ -240,13 +240,15 @@ The heavy rows are System / Work Flow (15), Programming Skills (15), Business Ru
 
 ## 7. Group assumptions
 
-The complete business-rule table is written in `docs/business-rules/`. It covers every requirement in the brief, and each rule has an ID. The three rows below are group assumptions. The brief does not fix these. Each one still needs a business-rule entry, working code, and a test case.
+The complete business-rule table (BR-01 to BR-20) is in Section 3 of the functional specification. It covers every requirement in the brief, and each rule has an ID. The five rows below are group assumptions. The brief does not fix these. Each one still needs a business-rule entry, working code, and a test case.
 
 | # | Assumption |
 | --- | --- |
 | 1 | After a Success offer, the member has 7 days to accept or reject. One reminder email is sent the day before. With no reply, `offer_status` becomes `EXPIRED` and the seat is released. |
 | 2 | One member can hold only one active application for the same programme and level (S1–S6). After that programme’s deadline, the member cannot change the application. |
 | 3 | The administrator account is created by the Spring Boot startup seeder (`DataSeeder`). It cannot be registered from the public registration page. |
+| 4 | Email is sent by SMTP when a mail server is configured. Every message (type, subject, text, delivery) is also saved in `email_log` and can be read on the Demo Mailbox page (`mailbox.html`), so the system works on a computer without a mail server. |
+| 5 | The school address, teacher names and photo icons are illustrative. The location map is a Google Maps search for Christian International School. |
 
 ---
 
@@ -275,7 +277,7 @@ The complete business-rule table is written in `docs/business-rules/`. It covers
 - Spring Data JPA
 - MySQL Driver
 - MySQL 8
-- Spring Mail：專案必須寄信，加入方式和 MySQL Driver 相同
+- Spring Mail：專案必須寄信，加入方式和 MySQL Driver 相同（有郵件伺服器時用 SMTP 寄出；每封信同時存入 `email_log`，可在 Demo Mailbox 頁面閱讀）
 - JUnit 測試：`sas/src/test`（`mvn test`）
 
 電腦裡已有較新版本的人不用重裝。Java 釋放版本設成 21，SQL 只寫 MySQL 8 看得懂的語法。
@@ -323,7 +325,7 @@ UI 先列出全部畫面並編號，再畫 wireframe 或 mockup。要包括成�
 
 測試與統稿負責 UAT。每條重要規則都要有前置條件、操作步驟和預期結果，成功和失敗都要測。最後校對全份英文，把規格收在 30 頁以內，並做一頁對照：功能、規則編號、畫面編號、資料表、測試編號。
 
-一個人可以負責多於一個分類。寫程式的人照 `docs/` 和 `db/` 裡的規格實作。
+一個人可以負責多於一個分類。寫程式的人照 `db/` 裡的資料表和功能規格裡的規則實作。
 
 ## 4. 分支規則
 
@@ -385,9 +387,9 @@ git checkout -b docs/your-task
    或在終端機：`cd sas` 後執行 `mvn spring-boot:run`。
 4. 開啟 http://localhost:8080
 5. 管理員帳號（`DataSeeder` 建立）：`admin@cis.edu.hk` / `Admin#12345`
-6. 沒有郵件伺服器時，6 位驗證碼會印在 Console，並記錄在 `email_log` / `verification_codes`。
+6. 電郵：系統先嘗試 SMTP。沒有郵件伺服器的電腦，請開啟 **Mailbox** 頁面（`mailbox.html`，頂部選單和驗證頁都有連結）閱讀 6 位驗證碼、申請確認信和結果信，所有郵件都記錄在 `email_log`。要寄出真實電郵，在 `application-local.yml` 設定 `spring.mail.*`（例如 Gmail 應用程式密碼）；設 `app.demo-mailbox: false` 可隱藏 Mailbox 頁面。
 
-測試：`cd sas` 後執行 `mvn test`。可選完整流程：對已啟動的伺服器執行 `sas/scripts/e2e-smoke.ps1`。
+測試：`cd sas` 後執行 `mvn test`（8 個 JUnit 測試）。功能規格列出 33 個測試案例（TC-01 至 TC-33）。可選完整流程：對已啟動的伺服器執行 `sas/scripts/e2e-smoke.ps1`。
 
 每天開工前：
 
@@ -467,13 +469,15 @@ git push
 
 ## 7. 組內假設
 
-完整 Business Rules 由規格組寫在 `docs/business-rules/`，要涵蓋題目全部要求，每條有編號。下面 3 條是題目沒有寫死、由本組決定的假設。每一條都要寫進規格、做成程式，並有測試。
+完整 Business Rules（BR-01 至 BR-20）在功能規格第 3 節，涵蓋題目全部要求，每條有編號。下面 5 條是題目沒有寫死、由本組決定的假設。每一條都要寫進規格、做成程式，並有測試。
 
 | # | 假設 |
 | --- | --- |
 | 1 | Success 取錄後 7 日內必須接受或拒絕。到期前一天寄一封提醒。沒有回覆則 `offer_status` 變為 `EXPIRED`，學位釋出。 |
 | 2 | 同一會員對同一課程、同一級別（S1–S6）只能有一份有效申請。截止日期後，會員不能再修改該申請。 |
 | 3 | 管理員帳號由 Spring Boot 啟動時的 seeder（`DataSeeder`）建立，不能經公開註冊頁註冊。 |
+| 4 | 有郵件伺服器時以 SMTP 寄信。每封信（類型、主旨、內容、寄送方式）同時存入 `email_log`，並可在 Demo Mailbox 頁面（`mailbox.html`）閱讀，所以沒有郵件伺服器的電腦也能完整示範。 |
+| 5 | 學校地址、教師名稱和相片圖示是示範資料。地圖是以 Christian International School 做的 Google Maps 搜尋。 |
 
 ---
 
@@ -502,7 +506,7 @@ git push
 - Spring Data JPA
 - MySQL Driver
 - MySQL 8
-- Spring Mail：项目必须寄信，加入方式和 MySQL Driver 相同
+- Spring Mail：项目必须寄信，加入方式和 MySQL Driver 相同（有邮件服务器时用 SMTP 寄出；每封信同时存入 `email_log`，可在 Demo Mailbox 页面阅读）
 - JUnit 测试：`sas/src/test`（`mvn test`）
 
 电脑里已有较新版本的人不用重装。Java 发布版本设成 21，SQL 只写 MySQL 8 看得懂的语法。
@@ -550,7 +554,7 @@ UI 先列出全部画面并编号，再画 wireframe 或 mockup。要包括成�
 
 测试与统稿负责 UAT。每条重要规则都要有前置条件、操作步骤和预期结果，成功和失败都要测。最后校对全份英文，把规格收在 30 页以内，并做一页对照：功能、规则编号、画面编号、数据表、测试编号。
 
-一个人可以负责多于一个分类。写程序的人照 `docs/` 和 `db/` 里的规格实现。
+一个人可以负责多于一个分类。写程序的人照 `db/` 里的数据表和功能规格里的规则实现。
 
 ## 4. 分支规则
 
@@ -612,9 +616,9 @@ git checkout -b docs/your-task
    或在终端：`cd sas` 后执行 `mvn spring-boot:run`。
 4. 打开 http://localhost:8080
 5. 管理员账号（`DataSeeder` 建立）：`admin@cis.edu.hk` / `Admin#12345`
-6. 没有邮件服务器时，6 位验证码会印在 Console，并记录在 `email_log` / `verification_codes`。
+6. 电邮：系统先尝试 SMTP。没有邮件服务器的电脑，请打开 **Mailbox** 页面（`mailbox.html`，顶部菜单和验证页都有链接）阅读 6 位验证码、申请确认信和结果信，所有邮件都记录在 `email_log`。要寄出真实电邮，在 `application-local.yml` 设置 `spring.mail.*`（例如 Gmail 应用密码）；设 `app.demo-mailbox: false` 可隐藏 Mailbox 页面。
 
-测试：`cd sas` 后执行 `mvn test`。可选完整流程：对已启动的服务器执行 `sas/scripts/e2e-smoke.ps1`。
+测试：`cd sas` 后执行 `mvn test`（8 个 JUnit 测试）。功能规格列出 33 个测试用例（TC-01 至 TC-33）。可选完整流程：对已启动的服务器执行 `sas/scripts/e2e-smoke.ps1`。
 
 每天开工前：
 
@@ -694,10 +698,12 @@ git push
 
 ## 7. 组内假设
 
-完整 Business Rules 由规格组写在 `docs/business-rules/`，要涵盖题目全部要求，每条有编号。下面 3 条是题目没有写死、由本组决定的假设。每一条都要写进规格、做成程序，并有测试。
+完整 Business Rules（BR-01 至 BR-20）在功能规格第 3 节，涵盖题目全部要求，每条有编号。下面 5 条是题目没有写死、由本组决定的假设。每一条都要写进规格、做成程序，并有测试。
 
 | # | 假设 |
 | --- | --- |
 | 1 | Success 录取后 7 日内必须接受或拒绝。到期前一天寄一封提醒。没有回复则 `offer_status` 变为 `EXPIRED`，学位释出。 |
 | 2 | 同一会员对同一课程、同一级别（S1–S6）只能有一份有效申请。截止日期后，会员不能再修改该申请。 |
 | 3 | 管理员账号由 Spring Boot 启动时的 seeder（`DataSeeder`）建立，不能经公开注册页注册。 |
+| 4 | 有邮件服务器时以 SMTP 寄信。每封信（类型、主题、内容、寄送方式）同时存入 `email_log`，并可在 Demo Mailbox 页面（`mailbox.html`）阅读，所以没有邮件服务器的电脑也能完整演示。 |
+| 5 | 学校地址、教师名称和相片图标是示范数据。地图是以 Christian International School 做的 Google Maps 搜索。 |

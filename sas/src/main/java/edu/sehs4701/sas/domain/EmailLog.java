@@ -35,6 +35,16 @@ public class EmailLog {
     @Column(nullable = false, length = 30)
     private EmailType type;
 
+    @Column(length = 200)
+    private String subject;
+
+    @Column(columnDefinition = "TEXT")
+    private String body;
+
+    @Enumerated(EnumType.STRING)
+    @Column(length = 10)
+    private EmailDelivery delivery;
+
     @Column(name = "sent_at", nullable = false)
     private LocalDateTime sentAt;
 
@@ -45,6 +55,10 @@ public class EmailLog {
         }
     }
 
+    public Long getId() {
+        return id;
+    }
+
     public void setUser(User user) {
         this.user = user;
     }
@@ -53,7 +67,39 @@ public class EmailLog {
         this.application = application;
     }
 
+    public EmailType getType() {
+        return type;
+    }
+
     public void setType(EmailType type) {
         this.type = type;
+    }
+
+    public String getSubject() {
+        return subject;
+    }
+
+    public void setSubject(String subject) {
+        this.subject = subject;
+    }
+
+    public String getBody() {
+        return body;
+    }
+
+    public void setBody(String body) {
+        this.body = body;
+    }
+
+    public EmailDelivery getDelivery() {
+        return delivery;
+    }
+
+    public void setDelivery(EmailDelivery delivery) {
+        this.delivery = delivery;
+    }
+
+    public LocalDateTime getSentAt() {
+        return sentAt;
     }
 }

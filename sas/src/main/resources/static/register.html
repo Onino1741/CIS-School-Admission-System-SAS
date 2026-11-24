@@ -37,6 +37,9 @@
       <p style="text-align:center; margin-top:16px; font-size:14px;">
         <a href="#" id="resend-link">Resend code</a>
       </p>
+      <p style="text-align:center; font-size:13px; color:var(--muted);">
+        No mail server on this computer? <a href="#" id="mailbox-link" target="_blank" rel="noopener">Open the Demo Mailbox</a> to read the message.
+      </p>
     </div>
   </div>
   <script src="js/app.js"></script>
@@ -60,6 +63,7 @@
         // show a masked email on P09, for example ab***@example.com
         const [user, host] = emailToVerify.split('@');
         document.getElementById('masked-email').textContent = user.slice(0, 2) + '***@' + host;
+        document.getElementById('mailbox-link').href = 'mailbox.html?email=' + encodeURIComponent(emailToVerify);
       } catch (err) {
         // P10 Registration Failed
         document.getElementById('step-register').innerHTML = `<div class="error-state"><h3>Registration Failed</h3><p>${esc(err.message)}</p><a href="register.html" class="btn btn-secondary">Try Again</a> <a href="login.html" class="btn btn-secondary">Sign In</a></div>`;

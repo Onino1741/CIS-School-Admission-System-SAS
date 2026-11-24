@@ -41,6 +41,7 @@ async function initHeader(activePage) {
   
   let navHtml = `<a href="index.html" class="${activePage === 'home' ? 'active' : ''}">Home</a>`;
   navHtml += `<a href="school-info.html" class="${activePage === 'info' ? 'active' : ''}">School Info</a>`;
+  navHtml += `<a href="mailbox.html" class="${activePage === 'mailbox' ? 'active' : ''}">Mailbox</a>`;
   
   if (user) {
     if (user.role === 'ADMIN') {

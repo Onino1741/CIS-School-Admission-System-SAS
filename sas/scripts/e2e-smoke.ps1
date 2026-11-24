@@ -5,7 +5,7 @@ function Call($method, $path, $body, $sess) {
   try { $r = Invoke-WebRequest @p; return @{ code = [int]$r.StatusCode; body = ($r.Content | ConvertFrom-Json) } }
   catch { $resp = $_.Exception.Response; $txt = ""; if ($resp) { $txt = (New-Object IO.StreamReader($resp.GetResponseStream())).ReadToEnd() }; return @{ code = [int]$resp.StatusCode; body = $txt } }
 }
-function Otp($email) { Start-Sleep -Milliseconds 500; $line = Select-String -Path $env:SAS_LOG -Pattern ("Email body for " + [regex]::Escape($email)) | Select-Object -Last 1; if ($line.Line -match 'verification code is (\d{6})') { return $Matches[1] } }
+function Otp($email) { $r = Call GET ("/api/mailbox?email=" + [uri]::EscapeDataString($email)) $null $null; $m = $r.body | Where-Object { $_.type -eq "OTP" } | Select-Object -First 1; if ($m.body -match "verification code is (\d{6})") { return $Matches[1] } }
 $sfx = Get-Random -Maximum 99999
 $u = @()
 foreach ($n in 1..3) {
@@ -24,10 +24,12 @@ $l = Call POST "/api/auth/login" @{ email = "admin@cis.edu.hk"; password = "Admi
 "admin login -> $($l.code) role=$($l.body.role)"
 $pl = Call GET "/api/programmes/places" $null $null
 "places -> $($pl.code) count=$($pl.body.Count)"
-$closedId = ($pl.body | Where-Object { $_.programmeCode -eq 'DSE' -and $_.level -eq 'S2' }).id
+$closedPlace = $pl.body | Where-Object { $_.programmeCode -eq 'DSE' -and $_.level -eq 'S2' }; $closedId = $closedPlace.id
+$null = Call POST "/api/admin/programme-places/$closedId" @{ deadline = "2026-11-01"; capacity = $closedPlace.capacity } $adm
 $code = if ($env:SAS_CODE) { $env:SAS_CODE } else { "DSE" }; $lvl = if ($env:SAS_LEVEL) { $env:SAS_LEVEL } else { "S1" }; $orig = $pl.body | Where-Object { $_.programmeCode -eq $code -and $_.level -eq $lvl }; $s1 = $orig.id
 "DSE S1=$s1 DSE S2(closed)=$closedId"
 $a = Call POST "/api/applications" @{ programmePlaceId = $closedId } $u[0][1]; "apply closed -> $($a.code) $($a.body.error)"
+$null = Call POST "/api/admin/programme-places/$closedId" @{ deadline = $closedPlace.deadline; capacity = $closedPlace.capacity } $adm
 $ids = @()
 foreach ($i in 0..2) { $a = Call POST "/api/applications" @{ programmePlaceId = $s1 } $u[$i][1]; "apply $i -> $($a.code) status=$($a.body.status)"; $ids += $a.body.id }
 $d = Call POST "/api/applications" @{ programmePlaceId = $s1 } $u[0][1]; "duplicate apply -> $($d.code) $($d.body.error)"
@@ -45,9 +47,15 @@ $x = Call POST "/api/applications/$($ids[0])/accept" $null $u[0][1]; "accept 0 -
 $x = Call POST "/api/applications/$($ids[1])/reject" $null $u[1][1]; "reject 1 -> $($x.code) $($x.body.offerStatus)"
 $x = Call POST "/api/admin/programme-places/$s1/promote" $null $adm; "promote -> $($x.code) $($x.body | ConvertTo-Json -Compress)"
 $mine = Call GET "/api/applications/mine" $null $u[2][1]; "wait member now -> status=$($mine.body[0].status) offer=$($mine.body[0].offerStatus)"
+# Email requirements from the brief: OTP, application acknowledgement, result, status change (Wait -> Success)
+foreach ($i in 0..2) {
+  $mb = Call GET ("/api/mailbox?email=" + [uri]::EscapeDataString($u[$i][0])) $null $u[$i][1]
+  "mailbox $i -> " + (($mb.body | ForEach-Object { $_.type }) -join ",")
+}
 $null = Call POST "/api/admin/programme-places/$s1" @{ deadline = $orig.deadline; capacity = $orig.capacity } $adm
 "reset deadline done"
-foreach ($pg in "index","school-info","login","register","dashboard","apply","offer","admin") { $r = Invoke-WebRequest "$base/$pg.html" -UseBasicParsing; "$pg.html -> $($r.StatusCode)" }
+foreach ($pg in "index","school-info","login","register","dashboard","apply","offer","admin","mailbox") { $r = Invoke-WebRequest "$base/$pg.html" -UseBasicParsing; "$pg.html -> $($r.StatusCode)" }
+
 
 
 

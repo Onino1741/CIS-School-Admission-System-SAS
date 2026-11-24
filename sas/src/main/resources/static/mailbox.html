@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo Mailbox - CIS</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .mail { border: 1px solid var(--border); border-left: 5px solid var(--gold); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; background: #fff; }
+    .mail-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .mail-subject { font-weight: 700; color: var(--navy); }
+    .mail-meta { font-size: 12px; color: var(--muted); }
+    .mail-body { white-space: pre-wrap; margin-top: 10px; color: #334155; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <header class="header"></header>
+  <div class="container">
+    <!-- P19 Demo Mailbox -->
+    <h2 style="color: var(--navy); margin-bottom: 8px;">Demo Mailbox</h2>
+    <p id="mailbox-help" style="color: var(--muted); margin-bottom: 20px;">
+      SAS sends every e-mail through SMTP when a mail server is configured. This page shows the same messages on a computer without a mail server.
+    </p>
+    <div class="card" id="mailbox-search-card" style="display: none;">
+      <div class="card-header"><h3 class="card-title">Look up messages by email (administrator)</h3></div>
+      <form id="mailbox-form" style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <input type="email" id="mail-email" class="form-control" style="flex: 1; min-width: 240px;" placeholder="Member email address" required>
+        <button type="submit" class="btn btn-primary">Show messages</button>
+      </form>
+    </div>
+    <div id="mail-list"></div>
+  </div>
+  <script src="js/app.js"></script>
+  <script>
+    initHeader('mailbox');
+    const typeLabel = {
+      OTP: 'Verification code', APPLICATION_ACK: 'Application acknowledgement', RESULT: 'Result announcement',
+      STATUS_CHANGE: 'Status change', REMINDER: 'Offer reminder'
+    };
+    let shownEmail = '';
+
+    async function loadMail(email) {
+      const list = document.getElementById('mail-list');
+      try {
+        const path = email ? '/api/mailbox?email=' + encodeURIComponent(email) : '/api/mailbox';
+        const items = await API.get(path);
+        shownEmail = email || shownEmail || '';
+        if (items.length === 0) {
+          list.innerHTML = '<div class="card"><p>No message has been sent to this address yet.</p></div>';
+          return;
+        }
+        list.innerHTML = items.map(m => `
+          <div class="mail">
+            <div class="mail-head">
+              <span class="mail-subject">${esc(m.subject || typeLabel[m.type] || m.type)}</span>
+              <span class="badge badge-pending">${esc(typeLabel[m.type] || m.type)}</span>
+            </div>
+            <div class="mail-meta">To: ${esc(shownEmail)} &middot; ${new Date(m.sentAt).toLocaleString()} &middot; ${m.delivery === 'SMTP' ? 'delivered by SMTP' : 'stored locally (no mail server)'}</div>
+            <div class="mail-body">${esc(m.body || '')}</div>
+          </div>`).join('');
+      } catch (err) {
+        list.innerHTML = '';
+        showToast(err.message);
+      }
+    }
+
+    document.getElementById('mailbox-form').addEventListener('submit', e => {
+      e.preventDefault();
+      loadMail(document.getElementById('mail-email').value.trim());
+    });
+
+    (async () => {
+      const fromUrl = new URLSearchParams(location.search).get('email');
+      const user = await getSession();
+      const help = document.getElementById('mailbox-help');
+      const searchCard = document.getElementById('mailbox-search-card');
+
+      if (user && user.role === 'ADMIN') {
+        help.textContent = 'Administrator view: enter a member email to read the messages SAS sent to that address (local demo when no mail server is installed).';
+        searchCard.style.display = '';
+        if (fromUrl) {
+          document.getElementById('mail-email').value = fromUrl;
+          loadMail(fromUrl);
+        }
+        return;
+      }
+
+      if (user && user.email) {
+        help.textContent = 'Your messages (verification code, acknowledgement, result, reminder). Only you can see this inbox.';
+        shownEmail = user.email;
+        loadMail();
+        return;
+      }
+
+      // Guest: registration flow only — auto-load OTP from ?email=, no free search.
+      help.textContent = 'Before sign-in this page shows only the verification code for the email used during registration. Sign in to read your full inbox.';
+      if (fromUrl) {
+        shownEmail = fromUrl;
+        loadMail(fromUrl);
+      } else {
+        document.getElementById('mail-list').innerHTML =
+          '<div class="card"><p>Open this page from the registration verification link, or sign in to read your mailbox.</p></div>';
+      }
+    })();
+  </script>
+</body>
+</html>

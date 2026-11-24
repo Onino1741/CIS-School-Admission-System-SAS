@@ -7,13 +7,16 @@ import edu.sehs4701.sas.domain.EmailType;
 import edu.sehs4701.sas.domain.OfferStatus;
 import edu.sehs4701.sas.domain.ProgrammePlace;
 import edu.sehs4701.sas.domain.User;
+import edu.sehs4701.sas.domain.UserRole;
 import edu.sehs4701.sas.repo.ApplicationRepository;
 import edu.sehs4701.sas.repo.EmailLogRepository;
 import edu.sehs4701.sas.repo.ProgrammePlaceRepository;
+import edu.sehs4701.sas.repo.UserRepository;
 import edu.sehs4701.sas.repo.VerificationCodeRepository;
 import edu.sehs4701.sas.service.ApplicationService;
 import edu.sehs4701.sas.service.AuthService;
 import edu.sehs4701.sas.web.ApiException;
+import edu.sehs4701.sas.web.SessionUser;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
@@ -28,6 +31,7 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -46,6 +50,7 @@ class BusinessRuleTests {
     @Autowired ProgrammePlaceRepository placeRepository;
     @Autowired EmailLogRepository emailLogRepository;
     @Autowired VerificationCodeRepository codeRepository;
+    @Autowired UserRepository userRepository;
     @Autowired MockMvc mockMvc;
 
     private User register(String email) {
@@ -113,6 +118,42 @@ class BusinessRuleTests {
         User member = verifiedMember();
         Application application = applicationService.submit(member.getId(), openPlace().getId());
         assertTrue(emailLogRepository.existsByApplicationIdAndType(application.getId(), EmailType.APPLICATION_ACK));
+    }
+
+    @Test
+    void tc33_demoMailboxShowsVerificationAndAcknowledgementEmails() throws Exception {
+        User member = verifiedMember();
+        applicationService.submit(member.getId(), openPlace().getId());
+
+        String guestJson = mockMvc.perform(MockMvcRequestBuilders.get("/api/mailbox").param("email", member.getEmail()))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(guestJson.contains("\"type\":\"OTP\""), guestJson);
+        assertFalse(guestJson.contains("\"type\":\"APPLICATION_ACK\""), guestJson);
+
+        String ownJson = mockMvc.perform(MockMvcRequestBuilders.get("/api/mailbox")
+                        .sessionAttr(SessionUser.USER_ID, member.getId())
+                        .sessionAttr(SessionUser.ROLE, member.getRole().name()))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(ownJson.contains("\"type\":\"OTP\""), ownJson);
+        assertTrue(ownJson.contains("\"type\":\"APPLICATION_ACK\""), ownJson);
+        assertTrue(ownJson.contains("\"subject\""), ownJson);
+        assertTrue(ownJson.contains("\"body\""), ownJson);
+
+        int forbidden = mockMvc.perform(MockMvcRequestBuilders.get("/api/mailbox")
+                        .param("email", "other@example.com")
+                        .sessionAttr(SessionUser.USER_ID, member.getId())
+                        .sessionAttr(SessionUser.ROLE, member.getRole().name()))
+                .andReturn().getResponse().getStatus();
+        assertEquals(403, forbidden);
+
+        User admin = userRepository.findByEmail("admin@cis.edu.hk").orElseThrow();
+        assertEquals(UserRole.ADMIN, admin.getRole());
+        String adminJson = mockMvc.perform(MockMvcRequestBuilders.get("/api/mailbox")
+                        .param("email", member.getEmail())
+                        .sessionAttr(SessionUser.USER_ID, admin.getId())
+                        .sessionAttr(SessionUser.ROLE, UserRole.ADMIN.name()))
+                .andReturn().getResponse().getContentAsString();
+        assertTrue(adminJson.contains("\"type\":\"APPLICATION_ACK\""), adminJson);
     }
 
     @Test
