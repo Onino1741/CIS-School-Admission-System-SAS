@@ -57,10 +57,14 @@ public interface ApplicationRepository extends JpaRepository<Application, Long> 
             where a.programmePlace.programme.id = :programmeId
               and a.student.id = :studentId
               and a.offerStatus not in :closed
+              and (a.released = false or a.status is null or a.status <> :fail)
             """)
     long countActiveForProgramme(@Param("programmeId") Long programmeId,
                                  @Param("studentId") Long studentId,
-                                 @Param("closed") Collection<OfferStatus> closed);
+                                 @Param("closed") Collection<OfferStatus> closed,
+                                 @Param("fail") ApplicationStatus fail);
+
+    boolean existsByStudentIdAndProgrammePlaceId(Long studentId, Long programmePlaceId);
 
     @Query("""
             select count(a) from Application a

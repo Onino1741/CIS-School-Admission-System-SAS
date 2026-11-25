@@ -2,6 +2,7 @@ package edu.sehs4701.sas.web;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -30,10 +31,17 @@ public class ApiExceptionHandler {
         return ResponseEntity.badRequest().body(Map.of("error", message));
     }
 
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<Map<String, String>> handleDataIntegrity(DataIntegrityViolationException exception) {
+        log.warn("Data integrity violation", exception);
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(Map.of("error", "This request conflicts with an existing record."));
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Map<String, String>> handleOther(Exception exception) {
         log.error("Unhandled error", exception);
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                .body(Map.of("error", exception.getClass().getSimpleName() + ": " + exception.getMessage()));
+                .body(Map.of("error", "An unexpected error occurred. Please try again later."));
     }
 }

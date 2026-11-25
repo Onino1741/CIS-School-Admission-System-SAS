@@ -59,9 +59,12 @@ public class ApplicationService {
             throw new ApiException(HttpStatus.BAD_REQUEST, "The application deadline has passed.");
         }
         long active = applicationRepository.countActiveForProgramme(
-                place.getProgramme().getId(), student.getId(), CLOSED);
+                place.getProgramme().getId(), student.getId(), CLOSED, ApplicationStatus.FAIL);
         if (active > 0) {
             throw new ApiException(HttpStatus.CONFLICT, "You already have an active application for this programme.");
+        }
+        if (applicationRepository.existsByStudentIdAndProgrammePlaceId(student.getId(), place.getId())) {
+            throw new ApiException(HttpStatus.CONFLICT, "You have already applied for this programme level.");
         }
         Application application = new Application();
         application.setStudent(student);
