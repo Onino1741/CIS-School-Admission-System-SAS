@@ -16,22 +16,32 @@ import edu.sehs4701.sas.repo.VerificationCodeRepository;
 import edu.sehs4701.sas.service.ApplicationService;
 import edu.sehs4701.sas.service.AuthService;
 import edu.sehs4701.sas.web.ApiException;
+import edu.sehs4701.sas.web.ApiExceptionHandler;
 import edu.sehs4701.sas.web.SessionUser;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
+import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
+import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -51,6 +61,7 @@ class BusinessRuleTests {
     @Autowired EmailLogRepository emailLogRepository;
     @Autowired VerificationCodeRepository codeRepository;
     @Autowired UserRepository userRepository;
+    @Autowired ApiExceptionHandler apiExceptionHandler;
     @Autowired MockMvc mockMvc;
 
     private User register(String email) {
@@ -71,6 +82,17 @@ class BusinessRuleTests {
         return placeRepository.findAll().stream()
                 .filter(p -> !p.getDeadline().isBefore(LocalDate.now()))
                 .findFirst().orElseThrow();
+    }
+
+    private List<ProgrammePlace> openPlacesInSameProgramme() {
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Hong_Kong"));
+        return placeRepository.findAllWithProgramme().stream()
+                .filter(p -> !p.getDeadline().isBefore(today))
+                .collect(Collectors.groupingBy(p -> p.getProgramme().getId()))
+                .values().stream()
+                .filter(places -> places.size() >= 2)
+                .findFirst()
+                .orElseThrow();
     }
 
     private ApiException failure(Runnable action) {
@@ -181,6 +203,93 @@ class BusinessRuleTests {
         assertTrue(emailLogRepository.existsByApplicationIdAndType(dueTomorrow.getId(), EmailType.REMINDER));
         assertEquals(OfferStatus.PENDING, dueTomorrow.getOfferStatus());
         assertEquals(OfferStatus.EXPIRED, pastDue.getOfferStatus());
+    }
+
+    @Test
+    void reapplyingToSameProgrammeLevelAfterClosedOfferReturnsConflictWithoutSqlLeak() throws Exception {
+        List<ProgrammePlace> sameProgrammePlaces = openPlacesInSameProgramme();
+        ProgrammePlace sameLevel = sameProgrammePlaces.get(0);
+        ProgrammePlace otherLevel = sameProgrammePlaces.get(1);
+        LocalDate today = LocalDate.now(ZoneId.of("Asia/Hong_Kong"));
+
+        User rejectedMember = verifiedMember();
+        Application rejectedOffer = released(rejectedMember, sameLevel, today.plusDays(7));
+        applicationService.respond(rejectedMember.getId(), rejectedOffer.getId(), false);
+        applicationRepository.flush();
+
+        MockHttpServletResponse rejectedReapply = mockMvc.perform(MockMvcRequestBuilders.post("/api/applications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"programmePlaceId\":" + sameLevel.getId() + "}")
+                        .sessionAttr(SessionUser.USER_ID, rejectedMember.getId())
+                        .sessionAttr(SessionUser.ROLE, rejectedMember.getRole().name()))
+                .andReturn().getResponse();
+        assertEquals(409, rejectedReapply.getStatus());
+        String rejectedBody = rejectedReapply.getContentAsString();
+        assertTrue(rejectedBody.contains("You have already applied for this programme level."), rejectedBody);
+        assertFalse(rejectedBody.contains("SQL") || rejectedBody.contains("Duplicate entry")
+                || rejectedBody.contains("Constraint") || rejectedBody.contains("uk_student_place"), rejectedBody);
+
+        User expiredMember = verifiedMember();
+        Application expiredOffer = released(expiredMember, sameLevel, today.minusDays(1));
+        expiredOffer.setOfferStatus(OfferStatus.EXPIRED);
+        applicationRepository.saveAndFlush(expiredOffer);
+
+        MockHttpServletResponse expiredReapply = mockMvc.perform(MockMvcRequestBuilders.post("/api/applications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"programmePlaceId\":" + sameLevel.getId() + "}")
+                        .sessionAttr(SessionUser.USER_ID, expiredMember.getId())
+                        .sessionAttr(SessionUser.ROLE, expiredMember.getRole().name()))
+                .andReturn().getResponse();
+        assertEquals(409, expiredReapply.getStatus());
+        assertTrue(expiredReapply.getContentAsString().contains("You have already applied for this programme level."));
+
+        MockHttpServletResponse otherLevelResponse = mockMvc.perform(MockMvcRequestBuilders.post("/api/applications")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"programmePlaceId\":" + otherLevel.getId() + "}")
+                        .sessionAttr(SessionUser.USER_ID, rejectedMember.getId())
+                        .sessionAttr(SessionUser.ROLE, rejectedMember.getRole().name()))
+                .andReturn().getResponse();
+        assertEquals(200, otherLevelResponse.getStatus());
+
+        ResponseEntity<Map<String, String>> conflictFallback = apiExceptionHandler.handleDataIntegrity(
+                new DataIntegrityViolationException("could not execute statement [Duplicate entry '1-2' for key 'uk_student_place']"));
+        assertEquals(HttpStatus.CONFLICT, conflictFallback.getStatusCode());
+        assertEquals("This request conflicts with an existing record.", conflictFallback.getBody().get("error"));
+
+        ResponseEntity<Map<String, String>> internalFallback = apiExceptionHandler.handleOther(
+                new RuntimeException("SQL syntax error near SELECT * FROM applications"));
+        assertEquals(HttpStatus.INTERNAL_SERVER_ERROR, internalFallback.getStatusCode());
+        assertEquals("An unexpected error occurred. Please try again later.", internalFallback.getBody().get("error"));
+    }
+
+    @Test
+    void releasedFailUnlocksApplyingToAnotherLevelInSameProgramme() {
+        List<ProgrammePlace> sameProgrammePlaces = openPlacesInSameProgramme();
+        ProgrammePlace firstLevel = sameProgrammePlaces.get(0);
+        ProgrammePlace secondLevel = sameProgrammePlaces.get(1);
+        User member = verifiedMember();
+
+        Application initial = applicationService.submit(member.getId(), firstLevel.getId());
+        initial.setStatus(ApplicationStatus.FAIL);
+        initial.setReleased(false);
+        applicationRepository.saveAndFlush(initial);
+
+        ApiException unreleasedLock = failure(() -> applicationService.submit(member.getId(), secondLevel.getId()));
+        assertEquals(HttpStatus.CONFLICT, unreleasedLock.getStatus());
+        assertEquals("You already have an active application for this programme.", unreleasedLock.getMessage());
+
+        initial.setReleased(true);
+        applicationRepository.saveAndFlush(initial);
+
+        ApiException sameLevelBlocked = failure(() -> applicationService.submit(member.getId(), firstLevel.getId()));
+        assertEquals(HttpStatus.CONFLICT, sameLevelBlocked.getStatus());
+        assertEquals("You have already applied for this programme level.", sameLevelBlocked.getMessage());
+
+        Application retry = applicationService.submit(member.getId(), secondLevel.getId());
+        assertNotNull(retry.getId());
+        assertEquals(secondLevel.getId(), retry.getProgrammePlace().getId());
+        assertEquals(OfferStatus.PENDING, retry.getOfferStatus());
+        assertTrue(emailLogRepository.existsByApplicationIdAndType(retry.getId(), EmailType.APPLICATION_ACK));
     }
 
     private Application released(User member, ProgrammePlace place, LocalDate replyDeadline) {
