@@ -41,6 +41,12 @@ public class AuthService {
 
     @Transactional
     public User register(String name, String hkid, String phone, String email, String password) {
+        // BR-01 / TC-02: name, HKID, phone, email and password are all required.
+        if (name == null || name.isBlank() || hkid == null || hkid.isBlank()
+                || phone == null || phone.isBlank() || email == null || email.isBlank()
+                || password == null || password.isBlank()) {
+            throw new ApiException(HttpStatus.BAD_REQUEST, "Name, HKID, phone, email and password are required.");
+        }
         String normalisedEmail = email.trim().toLowerCase();
         if (userRepository.existsByEmail(normalisedEmail)) {
             throw new ApiException(HttpStatus.CONFLICT, "This email is already registered.");

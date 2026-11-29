@@ -14,11 +14,11 @@
       <h2 class="card-title" style="text-align: center; margin-bottom: 6px; font-size: 24px;">CIS Membership Registration</h2>
       <p style="text-align:center; color: var(--muted); font-size: 14px; margin-bottom: 24px;">Step 1 of 2: your details. We will email a 6-digit code.</p>
       <form id="reg-form">
-        <div class="form-group"><label>Name</label><input type="text" id="reg-name" class="form-control" required></div>
-        <div class="form-group"><label>HKID</label><input type="text" id="reg-hkid" class="form-control" required></div>
-        <div class="form-group"><label>Phone</label><input type="text" id="reg-phone" class="form-control" required></div>
-        <div class="form-group"><label>Email</label><input type="email" id="reg-email" class="form-control" required></div>
-        <div class="form-group"><label>Password</label><input type="password" id="reg-pass" class="form-control" minlength="8" required></div>
+        <div class="form-group"><label>Name *</label><input type="text" id="reg-name" class="form-control" required></div>
+        <div class="form-group"><label>HKID *</label><input type="text" id="reg-hkid" class="form-control" required></div>
+        <div class="form-group"><label>Phone *</label><input type="text" id="reg-phone" class="form-control" required></div>
+        <div class="form-group"><label>Email *</label><input type="email" id="reg-email" class="form-control" required></div>
+        <div class="form-group"><label>Password *</label><input type="password" id="reg-pass" class="form-control" minlength="8" required></div>
         <button type="submit" class="btn btn-primary btn-block">Register</button>
       </form>
     </div>
@@ -49,15 +49,18 @@
 
     document.getElementById('reg-form').onsubmit = async (e) => {
       e.preventDefault();
+      // Empty required fields stay on P08 (HTML5 required + *). P10 only appears when the server rejects.
+      const name = document.getElementById('reg-name').value.trim();
+      const hkid = document.getElementById('reg-hkid').value.trim();
+      const phone = document.getElementById('reg-phone').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const password = document.getElementById('reg-pass').value;
+      if (!name || !hkid || !phone || !email || !password) {
+        return; // stay on P08
+      }
       try {
-        emailToVerify = document.getElementById('reg-email').value;
-        await API.post('/api/auth/register', {
-          name: document.getElementById('reg-name').value,
-          hkid: document.getElementById('reg-hkid').value,
-          phone: document.getElementById('reg-phone').value,
-          email: emailToVerify,
-          password: document.getElementById('reg-pass').value
-        });
+        emailToVerify = email;
+        await API.post('/api/auth/register', { name, hkid, phone, email, password });
         document.getElementById('step-register').style.display = 'none';
         document.getElementById('step-verify').style.display = 'block';
         // show a masked email on P09, for example ab***@example.com
@@ -65,7 +68,7 @@
         document.getElementById('masked-email').textContent = user.slice(0, 2) + '***@' + host;
         document.getElementById('mailbox-link').href = 'mailbox.html?email=' + encodeURIComponent(emailToVerify);
       } catch (err) {
-        // P10 Registration Failed
+        // P10 Registration Failed (server reject)
         document.getElementById('step-register').innerHTML = `<div class="error-state"><h3>Registration Failed</h3><p>${esc(err.message)}</p><a href="register.html" class="btn btn-secondary">Try Again</a> <a href="login.html" class="btn btn-secondary">Sign In</a></div>`;
       }
     };

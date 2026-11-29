@@ -100,6 +100,28 @@ class BusinessRuleTests {
     }
 
     @Test
+    void tc02_registerWithoutHkidOrPhoneIsRejected() throws Exception {
+        String email = "blank" + UUID.randomUUID().toString().substring(0, 6) + "@example.com";
+        MockHttpServletResponse missingHkid = mockMvc.perform(MockMvcRequestBuilders.post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"No Hkid","hkid":"","phone":"91234567","email":"%s","password":"Passw0rd!1"}
+                                """.formatted(email)))
+                .andReturn().getResponse();
+        assertEquals(400, missingHkid.getStatus());
+        assertTrue(missingHkid.getContentAsString().contains("error"), missingHkid.getContentAsString());
+
+        MockHttpServletResponse missingPhone = mockMvc.perform(MockMvcRequestBuilders.post("/api/auth/register")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"name":"No Phone","hkid":"A123456(7)","phone":"   ","email":"%s","password":"Passw0rd!1"}
+                                """.formatted(email)))
+                .andReturn().getResponse();
+        assertEquals(400, missingPhone.getStatus());
+        assertTrue(missingPhone.getContentAsString().contains("error"), missingPhone.getContentAsString());
+    }
+
+    @Test
     void tc03_duplicateEmailIsRejected() {
         String email = "dup" + UUID.randomUUID().toString().substring(0, 6) + "@example.com";
         register(email);

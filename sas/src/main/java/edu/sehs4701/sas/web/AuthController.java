@@ -73,11 +73,11 @@ public class AuthController {
     }
 
     public record RegisterRequest(
-            @NotBlank String name,
-            @NotBlank String hkid,
-            @NotBlank String phone,
-            @Email @NotBlank String email,
-            @NotBlank @Size(min = 8, max = 72) String password
+            @NotBlank(message = "is required") String name,
+            @NotBlank(message = "is required") String hkid,
+            @NotBlank(message = "is required") String phone,
+            @Email @NotBlank(message = "is required") String email,
+            @NotBlank(message = "is required") @Size(min = 8, max = 72) String password
     ) {
     }
 
