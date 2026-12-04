@@ -1,132 +1,171 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CIS - School Information</title>
-  <link rel="stylesheet" href="css/style.css?v=admissions">
+  <link rel="stylesheet" href="css/style.css?v=wf44">
 </head>
 <body>
   <header class="header"></header>
   <div class="container">
-    <h2 style="font-size: 30px; margin-bottom: 6px;">School &amp; Programme Information</h2>
-    <p style="color: var(--muted); margin-bottom: 22px;">Everything you need to know before you apply. No login is required.</p>
-
     <div class="tabs">
-      <button class="tab active" data-target="p02">&#127979; Background</button>
+      <button class="tab active" data-target="p02">&#127979; School Background</button>
       <button class="tab" data-target="p03">&#128300; Facilities</button>
       <button class="tab" data-target="p04">&#127891; Programme</button>
       <button class="tab" data-target="p05">&#128214; Course Description</button>
       <button class="tab" data-target="p06">&#128221; Admission</button>
     </div>
 
-    <!-- P02 School Background, Location Map and Academic Teachers -->
+    <!-- P02 School Background: map first, then About CIS, then staff -->
     <div id="p02" class="tab-content active">
       <div class="card">
-        <h3 class="card-title">About CIS</h3>
-        <p>Christian International School (CIS) is an international school in Hong Kong providing DSE and IB programmes from S1 to S6. Our dedicated faculty and modern campus foster academic excellence and Christian values.</p>
-        <div class="grid-2" style="margin-top: 20px;">
-          <div><strong>&#128205; Location:</strong> 88 Education Road, Kowloon, Hong Kong</div>
-          <div><strong>&#128101; Faculty:</strong> 80+ experienced teachers</div>
-        </div>
-      </div>
-      <div class="card">
         <div class="card-header">
-          <h3 class="card-title">Location Map</h3>
-          <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=Christian+International+School+Hong+Kong">Open in Google Maps</a>
+          <h3 class="card-title">Location</h3>
+          <a class="btn btn-secondary" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&amp;query=33+King+Lam+St,+Lai+Chi+Kok,+Hong+Kong">Open in Google Maps</a>
         </div>
+        <p class="loc-line">33 King Lam St, Lai Chi Kok, Hong Kong</p>
         <iframe class="map-frame" title="CIS location map" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"
-                src="https://www.google.com/maps?q=Christian+International+School,+Hong+Kong&amp;output=embed"></iframe>
+                src="https://www.google.com/maps?q=33+King+Lam+St,+Lai+Chi+Kok,+Hong+Kong&amp;output=embed"></iframe>
         <p style="margin-top: 10px; font-size: 13px; color: var(--muted);">Nearest MTR: Kowloon Tong. School bus service is available. The map needs an internet connection.</p>
       </div>
       <div class="card">
-        <h3 class="card-title" style="margin-bottom: 16px;">Academic Teachers</h3>
-        <div class="grid-4">
-          <div class="teacher"><img class="avatar-img" src="img/teacher-1.svg" alt="Dr. Chan Lok"><h4>Dr. Chan Lok</h4><p>Principal</p></div>
-          <div class="teacher"><img class="avatar-img" src="img/teacher-2.svg" alt="Ms. Wong Mei"><h4>Ms. Wong Mei</h4><p>Head of DSE Programme</p></div>
-          <div class="teacher"><img class="avatar-img" src="img/teacher-3.svg" alt="Mr. James Tam"><h4>Mr. James Tam</h4><p>Head of IB Programme</p></div>
-          <div class="teacher"><img class="avatar-img" src="img/teacher-4.svg" alt="Ms. Lee Sze"><h4>Ms. Lee Sze</h4><p>Head of Science</p></div>
+        <h3 class="card-title">About CIS</h3>
+        <p>Christian International School (CIS) is a newly established international school in Hong Kong. We provide high-quality secondary education from Secondary 1 (S1) to Secondary 6 (S6) for around 1,000 students.</p>
+        <p>CIS is committed to creating a supportive and stimulating learning environment where students can develop both academically and personally. We offer programmes including the Hong Kong Diploma of Secondary Education (DSE) and the International Baccalaureate (IB) Diploma Programme.</p>
+      </div>
+      <div class="card">
+        <h3 class="card-title" style="margin-bottom: 16px;">Academic staff</h3>
+        <div class="grid-3">
+          <div class="teacher"><img class="avatar-img" src="img/teacher-1.svg" alt="Dr Emily Wong"><h4>Dr Emily Wong</h4><p>Head of School</p></div>
+          <div class="teacher"><img class="avatar-img" src="img/teacher-2.svg" alt="Mr Tommy Chan"><h4>Mr Tommy Chan</h4><p>S1-S4 Mathematics Teacher</p></div>
+          <div class="teacher"><img class="avatar-img" src="img/teacher-3.svg" alt="Mr Chris Wong"><h4>Mr Chris Wong</h4><p>S1-S6 English Teacher</p></div>
         </div>
-        <p style="margin-top: 12px; font-size: 13px; color: var(--muted);">Names are illustrative project content.</p>
       </div>
     </div>
 
     <!-- P03 Facilities -->
     <div id="p03" class="card tab-content">
-      <h3 class="card-title" style="margin-bottom: 16px;">Facilities &amp; Laboratories</h3>
-      <ul class="info-list">
-        <li>&#129514; Science Laboratories (Physics, Chemistry, Biology)</li>
-        <li>&#128187; Computer &amp; Innovation Hub</li>
-        <li>&#128218; Library &amp; Study Zones</li>
-        <li>&#127946; Sports Complex &amp; Pool</li>
-      </ul>
+      <h3 class="card-title">School Facilities</h3>
+      <p>Our school provides modern, complete facilities for students to support creativity and well-rounded development.</p>
+      <div class="facility-board">
+        <figure class="facility-tile"><img src="img/facility-science.jpg" alt="Science Laboratory"><figcaption>Science Laboratory</figcaption></figure>
+        <figure class="facility-tile"><img src="img/facility-innovation.jpg" alt="Computer Laboratory"><figcaption>Computer Laboratory</figcaption></figure>
+        <figure class="facility-tile"><img src="img/facility-library.jpg" alt="Library"><figcaption>Library</figcaption></figure>
+        <figure class="facility-tile"><img src="img/facility-music.jpg" alt="Music Room"><figcaption>Music Room</figcaption></figure>
+        <figure class="facility-tile"><img src="img/facility-basketball.jpg" alt="Basketball Court"><figcaption>Basketball Court</figcaption></figure>
+        <figure class="facility-tile"><img src="img/facility-hall.jpg" alt="Multi-purpose Hall"><figcaption>Multi-purpose Hall</figcaption></figure>
+      </div>
     </div>
 
     <!-- P04 Programme -->
     <div id="p04" class="card tab-content">
-      <h3 class="card-title" style="margin-bottom: 16px;">Programmes Offered</h3>
-      <div class="grid-2">
-        <div class="feature">
-          <div class="ico">&#127464;&#127475;</div>
-          <h3>DSE Programme</h3>
-          <p>Hong Kong Diploma of Secondary Education, preparing students for local and overseas universities.</p>
-        </div>
-        <div class="feature">
-          <div class="ico">&#127757;</div>
-          <h3>IB Programme</h3>
-          <p>International Baccalaureate Diploma Programme, focusing on holistic development.</p>
-        </div>
+      <h3 class="card-title">Programme Introduction</h3>
+      <p style="margin-bottom: 18px;">Our school offers DSE and IB senior secondary pathways that support academic achievement and responsible global citizenship.</p>
+      <div class="prog-grid">
+        <article class="prog-card">
+          <div class="prog-logo-frame"><img src="img/logo-hkdse.png" alt="Hong Kong Diploma of Secondary Education"></div>
+          <h3>Hong Kong Diploma of Secondary Education Examination (DSE)</h3>
+          <p>The DSE programme follows the curriculum framework set by the Hong Kong Education Bureau. Students study core subjects together with elective subjects of their choice. This programme prepares students for the Hong Kong Diploma of Secondary Education Examination and provides a clear pathway to local universities and tertiary institutions.</p>
+        </article>
+        <article class="prog-card">
+          <div class="prog-logo-frame"><img class="ib-mark" src="img/logo-ib.png" alt="International Baccalaureate"></div>
+          <h3>International Baccalaureate (IB)</h3>
+          <p>The IB Diploma Programme is a rigorous two-year pre-university course. Students study subjects from six different groups and complete the IB Core components, which include Theory of Knowledge (TOK), the Extended Essay (EE), and Creativity, Activity, Service (CAS). The IB Diploma is widely recognised by universities around the world.</p>
+        </article>
       </div>
     </div>
 
     <!-- P05 Course Description -->
     <div id="p05" class="card tab-content">
-      <h3 class="card-title" style="margin-bottom: 16px;">Course Description</h3>
-      <table class="styled">
-        <thead><tr><th>Level</th><th>Core Subjects</th></tr></thead>
-        <tbody>
-          <tr><td><span class="chip">S1 - S3</span></td><td>Chinese, English, Math, Science, Humanities</td></tr>
-          <tr><td><span class="chip">S4 - S6</span></td><td>Electives (Physics, Chem, Bio, Econ, etc.)</td></tr>
-        </tbody>
-      </table>
+      <h3 class="card-title">Course Description</h3>
+      <div class="course-block">
+        <h4>DSE Programme</h4>
+        <div class="course-split">
+          <div>
+            <h5>Core Subject</h5>
+            <ul>
+              <li>English Language</li>
+              <li>Chinese Language</li>
+              <li>Mathematics (compulsory part)</li>
+              <li>Citizenship and Social Development</li>
+            </ul>
+          </div>
+          <div>
+            <h5>Elective Subject (choose 2-3)</h5>
+            <ul>
+              <li>Physics / Chemistry / Biology</li>
+              <li>Economics / Business, Accounting and Financial Studies (BAFS)</li>
+              <li>Geography / History / Visual Arts (VA)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="course-block">
+        <h4>IB Diploma Programme</h4>
+        <h5>Six Subject Groups</h5>
+        <ol class="course-groups">
+          <li>Studies in Language and Literature (e.g. English A)</li>
+          <li>Language Acquisition (e.g. Chinese B, Spanish ab initio)</li>
+          <li>Individuals and Societies (e.g. History, Economics, Psychology)</li>
+          <li>Sciences (e.g. Biology, Chemistry, Physics)</li>
+          <li>Mathematics</li>
+          <li>The Arts (e.g. Visual Arts, Music)</li>
+        </ol>
+        <h5>Three Core Elements</h5>
+        <ul>
+          <li><strong>Theory of Knowledge (TOK):</strong> Reflects on the nature of knowledge and how we know what we need to know.</li>
+          <li><strong>Extended Essay (EE):</strong> An independent research essay on a subject of the student's choice.</li>
+          <li><strong>Creativity, Activity, Service (CAS):</strong> Encourages experiential learning through creative pursuits, physical activity, and service.</li>
+        </ul>
+      </div>
     </div>
 
     <!-- P06 Admission -->
     <div id="p06" class="card tab-content">
-      <h3 class="card-title">Admission Requirements &amp; Seats</h3>
-      <p style="margin-bottom: 16px;">Entry requires completion of the previous level and an interview.</p>
+      <h3 class="card-title">Admission Requirements</h3>
+      <p>We welcome applications from students who have academic potential, good character and a readiness to contribute positively to our school community.</p>
+      <h4 class="req-title">Requirement of Each Programme</h4>
+      <p><strong>DSE Programme:</strong> The applicants should have completed Key Stage 3 (or equivalent) and prepare for the HKDSE curriculum.</p>
+      <p><strong>IB Diploma Programme:</strong> The applicants should have completed Grade 10 (or equivalent) with strong academic standing and English language proficiency.</p>
       <table class="styled">
-        <thead><tr><th>Programme</th><th>Level</th><th>Max Seats</th><th>Application Deadline</th></tr></thead>
-        <tbody id="seat-body"><tr><td colspan="4">Loading...</td></tr></tbody>
+        <thead><tr><th>Programme Level</th><th>Maximum Seats</th><th>Application Deadline</th></tr></thead>
+        <tbody id="seat-body"><tr><td colspan="3">Loading...</td></tr></tbody>
       </table>
       <div style="margin-top: 20px; text-align: right;">
         <a href="apply.html" class="btn btn-primary">Apply now</a>
       </div>
     </div>
   </div>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=wf44"></script>
   <script>
     initHeader('info');
-    API.get('/api/programmes/places').then(places => {
-      const today = new Date().toISOString().slice(0, 10);
-      document.getElementById('seat-body').innerHTML = places.map(p =>
-        `<tr><td><strong>${esc(p.programmeCode)}</strong></td><td>${esc(p.level)}</td><td>${p.capacity}</td><td>${esc(p.deadline)} ${today > p.deadline ? '<span class="badge badge-pending">Closed</span>' : '<span class="badge badge-success">Open</span>'}</td></tr>`
-      ).join('');
-    }).catch(() => {
-      document.getElementById('seat-body').innerHTML = '<tr><td colspan="4">Not published</td></tr>';
-    });
+  </script>
+  <script src="js/places-table.js?v=wf44"></script>
+  <script>
+    function showSection(id) {
+      const tab = document.querySelector(`.tab[data-target="${id}"]`);
+      if (!tab) return;
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(id).classList.add('active');
+      document.querySelectorAll('.nav-links a').forEach(a => {
+        a.classList.toggle('active', (a.getAttribute('href') || '').endsWith('#' + id));
+      });
+    }
     document.querySelectorAll('.tab').forEach(tab => {
       tab.onclick = () => {
-        document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
-        tab.classList.add('active');
-        document.getElementById(tab.dataset.target).classList.add('active');
+        const id = tab.dataset.target;
+        if (location.hash === '#' + id) showSection(id);
+        else location.hash = id;
       };
     });
-    if (location.hash) {
-      const t = document.querySelector(`.tab[data-target="${location.hash.slice(1)}"]`);
-      if (t) t.click();
+    function openHashedTab() {
+      showSection(location.hash.slice(1));
     }
+    if (location.hash) openHashedTab();
+    window.addEventListener('hashchange', openHashedTab);
   </script>
 </body>
 </html>

@@ -1,9 +1,14 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <title>Administrator Dashboard - CIS</title>
-  <link rel="stylesheet" href="css/style.css?v=admissions">
+  <link rel="stylesheet" href="css/style.css?v=wf43">
+  <style>
+    .action-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+    .action-group select, .data-table input { padding: 7px 8px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 13px; background: #fbfdff; font-family: inherit; }
+    .btn-sm { padding: 7px 12px; font-size: 12px; border-radius: 8px; }
+  </style>
 </head>
 <body>
   <header class="header"></header>
@@ -40,7 +45,7 @@
       </table>
     </div>
   </div>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=wf43"></script>
   <script>
     initHeader('admin');
     document.querySelectorAll('.admin-tabs .tab').forEach(tab => {

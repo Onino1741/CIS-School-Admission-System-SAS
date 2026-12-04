@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CIS - Home</title>
-  <link rel="stylesheet" href="css/style.css?v=admissions">
+  <link rel="stylesheet" href="css/style.css?v=wf44">
 </head>
 <body>
   <header class="header"></header>
@@ -15,8 +15,8 @@
     <h1>Welcome to Christian International School</h1>
     <p>Providing high-quality secondary education from S1 to S6 through the DSE and IB programmes.</p>
     <div class="hero-actions">
-      <a href="school-info.html" class="btn btn-secondary btn-lg">Learn More</a>
-      <a href="school-info.html#p06" class="btn btn-gold btn-lg">Apply Now</a>
+      <a href="school-info.html#p02" class="btn btn-secondary btn-lg">Learn More</a>
+      <a id="apply-now" href="school-info.html#p06" class="btn btn-gold btn-lg">Apply Now</a>
     </div>
   </section>
 
@@ -54,10 +54,16 @@
     <a href="register.html" class="btn btn-gold btn-lg">Register now</a>
   </section>
 
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=wf44"></script>
   <script>
     initHeader('home');
-    API.get('/api/programmes/places').then(p => { document.getElementById('stat-places').textContent = p.length; }).catch(() => {});
+    getSession().then(user => {
+      const apply = document.getElementById('apply-now');
+      if (user && user.role === 'STUDENT') apply.href = 'apply.html';
+    });
+    API.get('/api/programmes/places').then(p => {
+      document.getElementById('stat-places').textContent = p.length;
+    }).catch(() => {});
   </script>
 </body>
 </html>

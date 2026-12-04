@@ -19,7 +19,7 @@ function showToast(msg, type = 'error') {
     toast.style.opacity = '0';
     document.body.appendChild(toast);
   }
-  toast.style.background = type === 'error' ? '#8f2d2d' : '#1f6b45';
+  toast.style.background = type === 'error' ? 'linear-gradient(135deg,#f87171,#dc2626)' : 'linear-gradient(135deg,#34d399,#059669)';
   toast.textContent = (type === 'error' ? '\u26A0 ' : '\u2713 ') + msg;
   toast.style.opacity = '1';
   clearTimeout(toast._timer);
@@ -39,8 +39,19 @@ async function initHeader(activePage) {
   const header = document.querySelector('.header');
   if (!header) return;
   
+  const schoolNav = [
+    ['p02', 'School Background'],
+    ['p03', 'Facilities'],
+    ['p04', 'Programme'],
+    ['p05', 'Course Description'],
+    ['p06', 'Admission']
+  ];
+  const currentSection = (location.hash || '#p02').replace('#', '');
   let navHtml = `<a href="index.html" class="${activePage === 'home' ? 'active' : ''}">Home</a>`;
-  navHtml += `<a href="school-info.html" class="${activePage === 'info' ? 'active' : ''}">School Info</a>`;
+  schoolNav.forEach(([id, label]) => {
+    const on = activePage === 'info' && currentSection === id;
+    navHtml += `<a href="school-info.html#${id}" class="${on ? 'active' : ''}">${label}</a>`;
+  });
   navHtml += `<a href="mailbox.html" class="${activePage === 'mailbox' ? 'active' : ''}">Mailbox</a>`;
   
   if (user) {
@@ -64,7 +75,7 @@ async function initHeader(activePage) {
   if (!document.querySelector('.site-footer')) {
     const footer = document.createElement('footer');
     footer.className = 'site-footer';
-    footer.innerHTML = '<strong>Christian International School</strong> &middot; 88 Education Road, Kowloon, Hong Kong<br>School Admission System &middot; SEHS4701 Group Project';
+    footer.innerHTML = '<strong>Christian International School</strong> &middot; 33 King Lam St, Lai Chi Kok, Hong Kong<br>School Admission System &middot; SEHS4701 Group Project';
     document.body.appendChild(footer);
   }
 }

@@ -1,9 +1,9 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <title>Member Home - CIS</title>
-  <link rel="stylesheet" href="css/style.css?v=admissions">
+  <link rel="stylesheet" href="css/style.css?v=wf43">
 </head>
 <body>
   <header class="header"></header>
@@ -18,7 +18,7 @@
     </div>
     <div id="applications-list"></div>
   </div>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=wf43"></script>
   <script>
     initHeader('dashboard');
 
@@ -68,7 +68,7 @@
               </div>
               ${app.applicationClosed && !released ? '<div style="font-size:13px;color:var(--muted);">Application Closed: the programme deadline (' + esc(app.deadline) + ') has passed. This application can no longer be changed.</div>' : ''}
               ${canRespond ? `
-                <div style="background: var(--bg); padding: 16px; border-radius: 0; border: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;">
+                <div style="background: var(--bg); padding: 16px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;">
                   <div>
                     <strong>Offer released!</strong>
                     <div style="font-size: 13px; color: var(--muted);">Reply by ${esc(app.offerReplyDeadline)} (7 days). No reply means the offer expires.</div>

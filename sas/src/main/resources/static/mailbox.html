@@ -1,10 +1,17 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Demo Mailbox - CIS</title>
-  <link rel="stylesheet" href="css/style.css?v=admissions">
+  <link rel="stylesheet" href="css/style.css?v=wf43">
+  <style>
+    .mail { border: 1px solid var(--border); border-left: 5px solid var(--gold); border-radius: 12px; padding: 16px 18px; margin-bottom: 14px; background: #fff; }
+    .mail-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; align-items: center; }
+    .mail-subject { font-weight: 700; color: var(--navy); }
+    .mail-meta { font-size: 12px; color: var(--muted); }
+    .mail-body { white-space: pre-wrap; margin-top: 10px; color: #334155; font-size: 14px; }
+  </style>
 </head>
 <body>
   <header class="header"></header>
@@ -23,7 +30,7 @@
     </div>
     <div id="mail-list"></div>
   </div>
-  <script src="js/app.js"></script>
+  <script src="js/app.js?v=wf43"></script>
   <script>
     initHeader('mailbox');
     const typeLabel = {
