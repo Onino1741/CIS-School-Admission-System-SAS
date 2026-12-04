@@ -19,7 +19,7 @@ function showToast(msg, type = 'error') {
     toast.style.opacity = '0';
     document.body.appendChild(toast);
   }
-  toast.style.background = type === 'error' ? 'linear-gradient(135deg,#f87171,#dc2626)' : 'linear-gradient(135deg,#34d399,#059669)';
+  toast.style.background = type === 'error' ? '#8f2d2d' : '#1f6b45';
   toast.textContent = (type === 'error' ? '\u26A0 ' : '\u2713 ') + msg;
   toast.style.opacity = '1';
   clearTimeout(toast._timer);
